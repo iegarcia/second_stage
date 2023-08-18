@@ -1,0 +1,256 @@
+import * as XLSX from "xlsx";
+import { saveAs } from "file-saver";
+import jsPDF from "jspdf";
+import { getDbData } from "./db";
+
+export const exportToExcel = (data, filename) => {
+  const workbook = XLSX.utils.book_new();
+  const worksheet = XLSX.utils.json_to_sheet(data);
+
+  XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
+
+  const excelBuffer = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
+
+  const blob = new Blob([excelBuffer], {
+    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  });
+
+  saveAs(blob, filename);
+};
+
+export const exportRankingDataToPDF = (score) => {
+  const doc = new jsPDF();
+
+  const maxScoresByCategory = score.map((categoryObj) => {
+    const maxScoreObj = categoryObj.score.reduce((maxObj, currentObj) => {
+      return currentObj.value > maxObj.value ? currentObj : maxObj;
+    }, categoryObj.score[0]);
+    return { category: categoryObj.category, maxScore: maxScoreObj };
+  });
+
+  const fontStyle = {
+    fontSize: 12,
+    font: "helvetica",
+    fontStyle: "normal",
+  };
+
+  maxScoresByCategory.forEach((categoryObj, index) => {
+    if (index !== 0) {
+      doc.text("", 10, 20 + index * 30); // Espacio entre categorías
+    }
+
+    doc.setFontSize(14);
+    doc.setFont(undefined, "bold");
+    doc.text(`Categoría: ${categoryObj.category}`, 10, 30 + index * 30);
+
+    doc.setFontSize(12);
+    doc.setFont(undefined, "normal");
+    doc.text(`Ganador: ${categoryObj.maxScore.name}`, 10, 35 + index * 30);
+    doc.text(
+      `Puntaje máximo: ${categoryObj.maxScore.value}`,
+      10,
+      40 + index * 30
+    );
+  });
+
+  doc.save("puntajes_maximos.pdf");
+};
+
+function removeEmojis(texto) {
+  // Expresión regular para detectar emoticones
+  const regex = /[\uD800-\uDFFF]./g;
+
+  // Remover emoticones
+  const textoLimpio = texto.replace(regex, "");
+
+  return textoLimpio;
+}
+
+export const exportToPDF = (data, title) => {
+  const doc = new jsPDF({
+    orientation: "portrait",
+    unit: "mm",
+    format: "a4",
+  });
+
+  const margin = 5;
+  let yPosition = margin;
+
+  data.forEach((item, index) => {
+    if (index === 11) {
+      // index en el cual arrancan los datos de la segunda instancia
+      doc.setFontSize(16);
+      doc.setFont(undefined, "bold");
+      doc.text(
+        "Datos Segunda instancia",
+        doc.internal.pageSize.width / 2,
+        yPosition,
+        { align: "center" }
+      );
+      yPosition += 5; // Espaciado después de la línea
+      doc.setDrawColor(0); // Color de la línea (negro)
+      doc.line(
+        margin,
+        yPosition,
+        doc.internal.pageSize.width - margin,
+        yPosition
+      );
+      yPosition += 10; // Espaciado después del texto agregado
+    }
+
+    const nameLines = doc.splitTextToSize(item.name, 190);
+    nameLines.forEach((l) => {
+      doc.setFontSize(12);
+      doc.setFont(undefined, "bold");
+      yPosition += index === 0 ? 0 : 5;
+      doc.text(l, margin, yPosition);
+    });
+    yPosition += 5;
+
+    const valueLines = doc.splitTextToSize(removeEmojis(item.value), 190); //Separar en 2 lineas textos largos y eliminar emojis
+    valueLines.forEach((line) => {
+      doc.setFontSize(12);
+      doc.setFont(undefined, "normal");
+      doc.text(line, margin, yPosition);
+      yPosition += 5;
+    });
+
+    yPosition += 5;
+    //Si el tamaño del contenido supera la altura de la pagina se agrega otra pagina al documento
+    if (yPosition > doc.internal.pageSize.height - margin) {
+      doc.addPage();
+      yPosition = margin;
+    }
+  });
+
+  doc.save(`detalle inscripcion ${title}.pdf`);
+};
+
+export const buildExport = async (name) => {
+  const dbData = await getDbData(name);
+
+  return buildExportByCategory(name, dbData);
+};
+
+const buildExportByCategory = (name, data) => {
+  let toExport = null;
+
+  switch (name) {
+    case "formulario_evaluacion":
+      toExport = buildFormulario(data);
+      break;
+    case "sostenibilidad":
+      toExport = buildSostenibilidad(data);
+      break;
+    case "innovacion":
+      toExport = buildInnovacion(data);
+      break;
+    case "integrado":
+      toExport = buildIntegrado(data);
+      break;
+  }
+
+  return toExport;
+};
+
+const buildFormulario = (data) => {
+  const dataToExport = [];
+  data.forEach((entry) => {
+    const personaEmpresa = entry.personaEmpresaOrganizacion.split("-");
+    const puntajes = entry.puntajes;
+
+    const entryToExport = {
+      Nombre: personaEmpresa[0].trim(),
+      "Empresa/organizacion": personaEmpresa[1].trim(),
+      Categoria: entry.categoria,
+      Iniciativa: entry.iniciativa,
+      Justificacion: entry.premioJustificacion,
+      "Mención CC": entry.mencionCambioClimatico || "n/a",
+      "Puntaje CC": entry.puntajeCambioClimatico || "n/a",
+      "Mención diversidad": entry.mencionDiversidad || "n/a",
+      "Puntaje diversidad": entry.puntajeDiversidad || "n/a",
+    };
+
+    // Iterar a través de las propiedades de puntajes y agregarlas como preguntas genéricas
+    Object.keys(puntajes).forEach((key, index) => {
+      entryToExport[`puntaje pregunta ${index + 1}`] = puntajes[key];
+    });
+    entryToExport["Total"] = entry.puntajeTotal;
+    entryToExport["Comentarios"] = entry.comentarios || "n/a";
+
+    dataToExport.push(entryToExport);
+  });
+  return dataToExport;
+};
+const buildSostenibilidad = (data) => {
+  const dataToExport = [];
+  data.forEach((entry) => {
+    const personaEmpresa = entry.personaEmpresaOrganizacion.split("-");
+    const puntajes = entry.puntajes;
+
+    const entryToExport = {
+      Nombre: personaEmpresa[0].trim(),
+      "Empresa/organización": personaEmpresa[1].trim(),
+      Categoria: entry.categoria,
+      Reporte: entry.nombreAnioReporte,
+    };
+
+    // Iterar a través de las propiedades de puntajes y agregarlas como preguntas genéricas
+    Object.keys(puntajes).forEach((key, index) => {
+      entryToExport[`puntaje pregunta ${index + 1}`] = puntajes[key];
+    });
+    entryToExport["Total"] = entry.puntajeTotal;
+    entryToExport["Comentarios"] = entry.comentarios || "n/a";
+
+    dataToExport.push(entryToExport);
+  });
+
+  return dataToExport;
+};
+const buildInnovacion = (data) => {
+  const dataToExport = [];
+  data.forEach((entry) => {
+    const personaEmpresa = entry.personaEmpresaOrganizacion.split("-");
+
+    const entryToExport = {
+      Juez: entry.juez,
+      Nombre: personaEmpresa[0].trim(),
+      "Empresa/organización": personaEmpresa[1].trim(),
+      Categoria: entry.categoria,
+      Reporte: entry.nombreAnioReporte,
+      Innovacion: entry.innovacionLograda,
+      "Tipo de innovación": entry.tipoInnovacion,
+      Puntaje: entry.puntajeTotal,
+      Comentarios: entry.comentarios,
+    };
+
+    dataToExport.push(entryToExport);
+  });
+
+  return dataToExport;
+};
+const buildIntegrado = (data) => {
+  const dataToExport = [];
+  data.forEach((entry) => {
+    const personaEmpresa = entry.personaEmpresaOrganizacion.split("-");
+    const puntajes = entry.puntajes;
+
+    const entryToExport = {
+      Nombre: personaEmpresa[0].trim(),
+      "Empresa/organización": personaEmpresa[1].trim(),
+      Categoria: entry.categoria,
+      Reporte: entry.nombreAnioReporte,
+    };
+
+    // Iterar a través de las propiedades de puntajes y agregarlas como preguntas genéricas
+    Object.keys(puntajes).forEach((key, index) => {
+      entryToExport[`puntaje pregunta ${index + 1}`] = puntajes[key];
+    });
+    entryToExport["Total"] = entry.puntajeTotal;
+    entryToExport["Comentarios"] = entry.comentarios || "n/a";
+
+    dataToExport.push(entryToExport);
+  });
+
+  return dataToExport;
+};
