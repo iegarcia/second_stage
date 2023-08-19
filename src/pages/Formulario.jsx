@@ -428,7 +428,7 @@ const Formulario = () => {
                   placeholder="Puntaje otorgado"
                   name="puntajeDiversidadInclusion"
                   value={datos.puntajeDiversidadInclusion}
-                  onChange={handleChangePuntaje}
+                  onChange={handleChange}
                   onInput={handlerInput}
                   disabled={isClosed(user.role, datos.parcial)}
                 />
@@ -472,7 +472,7 @@ const Formulario = () => {
                   placeholder="Puntaje otorgado"
                   name="puntajeCambioClimatico"
                   value={datos.puntajeCambioClimatico}
-                  onChange={handleChangePuntaje}
+                  onChange={handleChange}
                   onInput={handlerInput}
                   disabled={isClosed(user.role, datos.parcial)}
                 />

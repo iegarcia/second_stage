@@ -77,6 +77,7 @@ const RegistroJuecesAuditores = () => {
         setShow(false);
       }, 3000);
     } catch (error) {
+      console.log(error);
       setLoading(false);
       setError(error.message); //En caso de error mostrar error
     }
@@ -169,6 +170,7 @@ const RegistroJuecesAuditores = () => {
                       key={idx}
                       type="checkbox"
                       label={c}
+                      id={c}
                       onChange={() => handleCheckboxChange(c)}
                     />
                   ))}
@@ -180,6 +182,7 @@ const RegistroJuecesAuditores = () => {
                       key={idx}
                       type="checkbox"
                       label={c}
+                      id={c}
                       onChange={() => handleCheckboxChange(c)}
                     />
                   ))}
@@ -191,7 +194,9 @@ const RegistroJuecesAuditores = () => {
           <br />
           <Button variant="info" type="submit">
             Cargar
-          </Button>{" "}
+          </Button>
+          <br />
+          <br />
           <Button variant="primary">
             <Link className="text-decoration-none text-light" to={"/platform"}>
               Volver al inicio

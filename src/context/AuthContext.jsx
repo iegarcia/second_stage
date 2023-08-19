@@ -35,7 +35,7 @@ function AuthProvider({ children }) {
       categories: person.categories,
       firstLogin: true,
     };
-    await updateProfile(personData, {
+    await updateProfile(personData.user, {
       displayName: person.name,
     });
 

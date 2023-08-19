@@ -18,7 +18,9 @@ const InscripcionDetalle = () => {
   const [presentation, setPresentation] = useState([]);
   const [link, setLink] = useState(null);
 
-  document.title = "Detalle inscripcion";
+  const user = JSON.parse(localStorage.getItem("userData"));
+
+  document.title = "Detalle inscripción";
 
   useEffect(() => {
     async function run() {
@@ -173,9 +175,9 @@ const InscripcionDetalle = () => {
                   disabled={!link ? true : false}
                   id="evaluar"
                 >
-                  Evaluar
+                  {user.role == 2 ? "Seguimiento de evaluacion" : "Evaluar"}
                 </Button>
-              </Link>{" "}
+              </Link>
             </>
           ) : (
             <AlertMessage
