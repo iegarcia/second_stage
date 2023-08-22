@@ -33,6 +33,7 @@ const Home = () => {
   };
 
   const isAvailable = (email) => {
+    //Si la clave existe, esta disponible
     return available && available[email] ? "✔" : "❌";
   };
 
@@ -41,7 +42,7 @@ const Home = () => {
       try {
         if (data != undefined) {
           const ready = await processEmails();
-          setAvailable(ready);
+          setAvailable(ready); //Datos disponibles para evaluar
 
           const user = JSON.parse(localStorage.getItem("userData"));
 
@@ -49,9 +50,10 @@ const Home = () => {
             window.location.href = "#/changePassword";
           }
 
+          //Si el usuario es un juez, mostrar categorías asignadas
           if (user.role == 1) {
             setEnable(false);
-            let forms = await getDataByCategory();
+            let forms = getDataByCategory(data);
 
             setInscriptions(forms);
           } else {

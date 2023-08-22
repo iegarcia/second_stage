@@ -101,29 +101,33 @@ export const evaluationAvailable = async (emails) => {
   const data = await getData();
   const results = {}; // Objeto para almacenar los resultados
 
+  //Iterar array mails
   emails.forEach((email) => {
     let emailExists = false;
 
+    //Iterar datos obtenidos
     data.forEach((obj) => {
+      //Diferente a formulario de inscripcion
       if (obj.form_id !== "2768") {
-        const fieldsObj = JSON.parse(obj.fields);
-        const fieldsString = JSON.stringify(fieldsObj);
+        const fieldsObj = JSON.parse(obj.fields); //Formatear
+        const fieldsString = JSON.stringify(fieldsObj); //Convertir a string
         if (fieldsString.indexOf(email) !== -1) {
-          emailExists = true;
+          //Ubicar mail dentro del string
+          emailExists = true; //Si lo encontro cambiar la bandera
         }
       }
     });
 
-    results[email] = emailExists; // Almacena el resultado en el objeto de resultados
+    results[email] = emailExists; // Almacena el resultado en el objeto de resultados, usando los emails como claves
   });
 
   return results; // Devuelve el objeto de resultados
 };
 
-export const getDataByCategory = async () => {
+export const getDataByCategory = (data) => {
   let filteredData = null;
   try {
-    const data = await getInscriptionsData();
+    // const data = await getInscriptionsData();
 
     if (data != undefined) {
       let userCategories = JSON.parse(

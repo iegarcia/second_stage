@@ -9,6 +9,7 @@ import {
 } from "firebase/auth";
 import { auth } from "../firebase/firebaseConfig";
 import { storeData } from "../services/db";
+import { hashPassword } from "../services/auth";
 
 export const authContext = createContext();
 
@@ -31,6 +32,7 @@ function AuthProvider({ children }) {
       code: personData.user.uid,
       name: person.name,
       email: person.email,
+      password: hashPassword(person.password, personData.user.uid),
       role: person.rol == "juez" ? 1 : 2,
       categories: person.categories,
       firstLogin: true,
@@ -64,7 +66,13 @@ function AuthProvider({ children }) {
 
   return (
     <authContext.Provider
-      value={{ signup, login, user, logout, changePassword }}
+      value={{
+        signup,
+        login,
+        user,
+        logout,
+        changePassword,
+      }}
     >
       {children}
     </authContext.Provider>

@@ -1,5 +1,6 @@
 import {
   collection,
+  deleteDoc,
   doc,
   getDoc,
   getDocs,
@@ -8,6 +9,8 @@ import {
 } from "firebase/firestore";
 
 import { auth, db } from "../firebase/firebaseConfig";
+import { deleteUser, signOut, updateEmail } from "firebase/auth";
+import { reauthenticateUser } from "./auth";
 
 export const storeData = async (collection, data, alias) => {
   try {
@@ -77,6 +80,27 @@ export const getAttendeeData = async (collection, id) => {
 };
 
 export const getUser = () => auth.currentUser;
+
+const changeEmail = (newEmail) => updateEmail(auth.currentUser, newEmail);
+
+export const updateUser = async (user, data) => {
+  if (user.email == data.email) {
+    await reauthenticateUser(data);
+    //Cambiar email usando la sesion del usuario a modificar
+    await changeEmail(user.email);
+    await signOut(auth); //Cerrar sesion del usuario a modificar
+  }
+
+  //Guardar informacion actualizada en la BD
+  await storeData("people", user, user.code);
+};
+
+export const deleteStoredUser = async (user) => {
+  await reauthenticateUser(user);
+
+  await deleteUser(auth.currentUser);
+  await deleteDoc(doc(db, "people", user.code));
+};
 
 export const firstLoginComplete = async () => {
   const user = getUser();

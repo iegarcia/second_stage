@@ -1,20 +1,14 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 
-import {
-  Accordion,
-  Button,
-  Container,
-  Form,
-  FormLabel,
-  Table,
-} from "react-bootstrap";
+import { Button, Container, Form, FormLabel } from "react-bootstrap";
 import { businessCategories } from "../../assets/js/functions";
 import AlertMessage from "../../components/AlertMessage";
 import { sendMail } from "../../services/email";
 import Loading from "../../components/Loading";
 import { Link } from "react-router-dom";
 import { getDbData } from "../../services/db";
+import LoadedPeople from "../../components/LoadedPeople";
 
 const RegistroJuecesAuditores = () => {
   const [person, setPeople] = useState({
@@ -30,7 +24,7 @@ const RegistroJuecesAuditores = () => {
   const [error, setError] = useState();
   const [selectedCategories, setSelectedCategories] = useState([]);
   const [selectedOption, setSelectedOption] = useState("");
-  const [show, setShow] = useState(false);
+  const [message, setMessage] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
@@ -65,7 +59,7 @@ const RegistroJuecesAuditores = () => {
       await sendMail(e.target);
 
       setLoading(false);
-      setShow(true); //Mostrar cartel de exito
+      setMessage(true); //Mostrar cartel de exito
       e.target.reset(); //Limpiar inputs
       setPeople({}); //Limpiar estado del componente
 
@@ -74,7 +68,7 @@ const RegistroJuecesAuditores = () => {
 
       //Esperar 3 segundos y ocultar alerta de exito
       setTimeout(() => {
-        setShow(false);
+        setMessage(false);
       }, 3000);
     } catch (error) {
       console.log(error);
@@ -107,7 +101,7 @@ const RegistroJuecesAuditores = () => {
         {error && <AlertMessage hide={false} color="danger" message={error} />}
 
         <AlertMessage
-          hide={!show}
+          hide={!message}
           color="info"
           message={
             "La persona se ha cargado correctamente y se le ha notificado su participación"
@@ -206,49 +200,7 @@ const RegistroJuecesAuditores = () => {
 
         <Loading show={loading} />
         <hr />
-        <Accordion>
-          <Accordion.Item eventKey="0">
-            <Accordion.Header>Jueces / Auditores cargados</Accordion.Header>
-            <Accordion.Body>
-              <div className="table-responsive">
-                <Table striped bordered hover>
-                  <thead>
-                    <tr>
-                      <th>Nombre</th>
-                      <th>Email</th>
-                      <th>Rol</th>
-                      <th>Categoría Asignada</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {loadedPeople.map((l, idx) =>
-                      l.role != 0 ? (
-                        <tr key={idx}>
-                          <td>{l.name}</td>
-                          <td>{l.email}</td>
-                          <td>{l.role == 1 ? "Juez" : "Auditor"}</td>
-
-                          <td>
-                            {l.role === 1 ? (
-                              <ul>
-                                {l.categories.map((c, i) => {
-                                  return <li key={i}>{c}</li>;
-                                })}
-                              </ul>
-                            ) : (
-                              "n/a"
-                            )}
-                          </td>
-                        </tr>
-                      ) : null
-                    )}
-                  </tbody>
-                </Table>
-              </div>
-            </Accordion.Body>
-          </Accordion.Item>
-        </Accordion>
-        <br />
+        <LoadedPeople people={loadedPeople} />
       </Container>
     </div>
   );
