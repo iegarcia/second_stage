@@ -5,6 +5,7 @@ import { sendMail } from "../services/email";
 import Loading from "./Loading";
 import { updateUser } from "../services/db";
 import AlertMessage from "./AlertMessage";
+import { recoverPass } from "../services/auth";
 
 const ModalEdit = ({ show, handlerClose, userData }) => {
   const [person, setPerson] = useState(userData);
@@ -40,10 +41,10 @@ const ModalEdit = ({ show, handlerClose, userData }) => {
     setPerson(userData);
   }, [userData]);
 
-  useEffect(() => {
-    setLoading(true);
-    setLoading(false);
-  }, [person]);
+  // useEffect(() => {
+  //   setLoading(true);
+  //   setLoading(false);
+  // }, [person]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -53,8 +54,17 @@ const ModalEdit = ({ show, handlerClose, userData }) => {
       setLoading(true);
 
       if (emailCheck) {
+        const formData = new FormData(e.target);
+        const pass = recoverPass(userData.password, userData.code);
+        formData.append("password", pass);
+        formData.append("name", userData.name);
+        formData.append(
+          "role",
+          userData.role == AUDITOR_ROLE ? "Auditor" : "Juez"
+        );
+
         setPerson({ ...person, ["firstLogin"]: true });
-        await sendMail(e.target);
+        await sendMail(formData);
         setEmailCheck(false);
       }
 
@@ -88,15 +98,16 @@ const ModalEdit = ({ show, handlerClose, userData }) => {
               Nombre: <strong>{userData.name}</strong>
             </FormLabel>
 
-            {/* <Form.Group  controlId="formGroupName">
-            <Form.Control
-              disabled
-              type="text"
-              name="name"
-              // value={userData.name}
-              placeholder={userData.name}
-            />
-          </Form.Group> */}
+            {/* <Form.Group controlId="formGroupName" className="mb-3">
+              <FormLabel>Nombre</FormLabel>
+              <Form.Control
+                disabled
+                type="text"
+                name="name"
+                // value={userData.name}
+                placeholder={userData.name}
+              />
+            </Form.Group> */}
             <Form.Group className="mb-3" controlId="formGroupEmail">
               <FormLabel>Email</FormLabel>
               <Form.Control
@@ -115,7 +126,6 @@ const ModalEdit = ({ show, handlerClose, userData }) => {
               />
             </Form.Group>
 
-            <br />
             {userData.role === AUDITOR_ROLE ? null : (
               <Form.Group className="mb-3" controlId="formGroupCategories">
                 <FormLabel>

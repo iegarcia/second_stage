@@ -56,12 +56,9 @@ const RegistroJuecesAuditores = () => {
 
       // Al enviar el formulario, se crea el usuario, se guarda la persona en la BD y se le envia un mail.
       await signup(person);
-      await sendMail(e.target);
 
       setLoading(false);
       setMessage(true); //Mostrar cartel de exito
-      e.target.reset(); //Limpiar inputs
-      setPeople({}); //Limpiar estado del componente
 
       const people = await getDbData("people"); //Actualizar tabla usuarios
       setLoadedPeople(people);
@@ -70,10 +67,25 @@ const RegistroJuecesAuditores = () => {
       setTimeout(() => {
         setMessage(false);
       }, 3000);
+
+      try {
+        const formData = new FormData(e.target);
+        await sendMail(formDatas);
+      } catch (error) {
+        console.log(error);
+        setError("Ocurrió un error al notificar al usuario");
+      }
+
+      e.target.reset(); //Limpiar inputs
+      setPeople({}); //Limpiar estado del componente
     } catch (error) {
       console.log(error);
       setLoading(false);
-      setError(error.message); //En caso de error mostrar error
+      setError(
+        error.message === "Network Error"
+          ? "Ocurrio un error, por favor intente mas tarde"
+          : error.message
+      ); //En caso de error mostrar error
     }
   };
 
@@ -104,7 +116,7 @@ const RegistroJuecesAuditores = () => {
           hide={!message}
           color="info"
           message={
-            "La persona se ha cargado correctamente y se le ha notificado su participación"
+            "La persona se ha cargado correctamente, en breve se le notificara su participación"
           }
         />
 
@@ -158,8 +170,7 @@ const RegistroJuecesAuditores = () => {
               <hr />
               <div className="d-flex justify-content-around">
                 <div>
-                  {/* Renderiza la primera mitad de categorías en la columna izquierda */}
-                  {businessCategories.slice(0, 4).map((c, idx) => (
+                  {businessCategories.slice(0, 5).map((c, idx) => (
                     <Form.Check
                       key={idx}
                       type="checkbox"
@@ -170,8 +181,7 @@ const RegistroJuecesAuditores = () => {
                   ))}
                 </div>
                 <div>
-                  {/* Renderiza la segunda mitad de categorías en la columna derecha */}
-                  {businessCategories.slice(5, 9).map((c, idx) => (
+                  {businessCategories.slice(6, 10).map((c, idx) => (
                     <Form.Check
                       key={idx}
                       type="checkbox"

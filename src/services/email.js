@@ -1,7 +1,10 @@
 import axios from "axios";
 
 export const sendMail = async (data) => {
-  const formData = new FormData(data);
+  const instance = axios.create({
+    baseURL: "http://premiosostenibilidad.com.ar", // Aquí debería ser la URL base, sin el endpoint específico
+    timeout: 30000,
+  });
 
-  await axios.post("http://premiosostenibilidad.com.ar/envio.php", formData);
+  await instance.post("/envio.php", data);
 };
