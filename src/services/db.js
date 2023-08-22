@@ -10,7 +10,7 @@ import {
 
 import { auth, db } from "../firebase/firebaseConfig";
 import { deleteUser, signOut, updateEmail } from "firebase/auth";
-import { reauthenticateUser } from "./auth";
+import { hashPassword, reauthenticateUser } from "./auth";
 
 export const storeData = async (collection, data, alias) => {
   try {
@@ -102,8 +102,9 @@ export const deleteStoredUser = async (user) => {
   await deleteDoc(doc(db, "people", user.code));
 };
 
-export const firstLoginComplete = async () => {
+export const firstLoginComplete = async (newPass) => {
   const user = getUser();
+  const pass = hashPassword(newPass, user.uid);
   const docRef = doc(db, "people", user.uid);
   const docSnap = await getDoc(docRef);
   const docData = docSnap.data();
@@ -112,6 +113,7 @@ export const firstLoginComplete = async () => {
     data: {
       ...docData.data, // Mantén los datos existentes en data
       firstLogin: false,
+      password: pass,
     },
   });
 };

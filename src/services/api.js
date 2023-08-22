@@ -97,7 +97,7 @@ export const getSecondForm = async (category, email) => {
   return filter.filter((d) => d.form_id !== "2768");
 };
 
-export const evaluationAvailable = async (emails) => {
+export const assessmentAvailable = async (emails) => {
   const data = await getData();
   const results = {}; // Objeto para almacenar los resultados
 

@@ -34,17 +34,16 @@ const Login = () => {
     try {
       setLoading(true);
       await changePassword(newData.password);
-      await firstLoginComplete();
+      await firstLoginComplete(newData.password);
       setLoading(false);
 
       await logout();
       localStorage.clear();
-      // window.location.href = "#/platform";
+
       window.location.reload();
     } catch (error) {
       setLoading(false);
       console.log(error);
-      // const message = errorMessage(error.code);
       setError(error.message);
     }
   };

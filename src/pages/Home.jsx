@@ -2,19 +2,21 @@ import { Link } from "react-router-dom";
 import { Spinner, Table } from "react-bootstrap";
 import { useData } from "../context/DataContext";
 import { useEffect, useState } from "react";
-import { evaluationAvailable, getDataByCategory } from "../services/api";
+import { assessmentAvailable, getDataByCategory } from "../services/api";
 import AlertMessage from "../components/AlertMessage";
 import Logo from "../assets/img/logo_blanco.png";
 import ExportButton from "../components/ExportButton";
+import { getDbData } from "../services/db";
+
+document.title = "Home";
 
 const Home = () => {
   const [inscriptions, setInscriptions] = useState([]);
   const [enable, setEnable] = useState(false);
   const [available, setAvailable] = useState([]);
+  const [closed, setClosed] = useState([]);
 
   const { data } = useData();
-
-  document.title = "Home";
 
   function shortText(texto) {
     const longitudMaxima = 50;
@@ -26,9 +28,35 @@ const Home = () => {
     return textoAcortado;
   }
 
+  const getClosedAssessments = async () => {
+    const attendees = data.map((d) => ({
+      name: `${d.name} - ${d.business}`,
+      category: d.category,
+    }));
+
+    const scores = await getDbData("puntajes");
+
+    const results = {};
+
+    attendees.forEach((att) => {
+      let isClosed = false;
+      const matchingEntry = scores.find(
+        (s) => s.category === att.category && s.name === att.name
+      );
+
+      if (matchingEntry) {
+        isClosed = true;
+      }
+
+      results[att.name] = isClosed;
+    });
+
+    return results;
+  };
+
   const processEmails = async () => {
     const emails = data.map((d) => d.email);
-    const result = await evaluationAvailable(emails);
+    const result = await assessmentAvailable(emails);
     return result;
   };
 
@@ -36,11 +64,19 @@ const Home = () => {
     //Si la clave existe, esta disponible
     return available && available[email] ? "✔" : "❌";
   };
+  const isClosed = (key) => {
+    //Si la clave existe, esta disponible
+
+    return closed && closed[key];
+  };
 
   useEffect(() => {
     async function run() {
       try {
         if (data != undefined) {
+          const assessmentClosed = await getClosedAssessments();
+          setClosed(assessmentClosed);
+
           const ready = await processEmails();
           setAvailable(ready); //Datos disponibles para evaluar
 
@@ -69,17 +105,6 @@ const Home = () => {
     }
     run();
   }, [data, enable]);
-
-  // useEffect(() => {
-  //   async function run() {
-  //     if (data != undefined) {
-  //       const ready = await processEmails();
-  //       setAvailable(ready);
-  //       console.log(available);
-  //     }
-  //   }
-  //   run();
-  // }, [data]);
 
   return (
     <div>
@@ -118,6 +143,7 @@ const Home = () => {
                     <th>Empresa</th>
                     <th>Categoría</th>
                     <th>¿Se puede evaluar?</th>
+                    <th>Estado</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -135,8 +161,21 @@ const Home = () => {
 
                       <td>{shortText(d.business)}</td>
                       <td>{shortText(d.category)}</td>
-                      {/* {console.log(available["jlvega@naturgy.com.ar"])} */}
+
                       <td className="text-center">{isAvailable(d.email)}</td>
+                      <td
+                        className={`text-center ${
+                          isClosed(`${d.name} - ${d.business}`)
+                            ? "bg-danger"
+                            : "bg-success"
+                        } text-light`}
+                      >
+                        <strong>
+                          {isClosed(`${d.name} - ${d.business}`)
+                            ? "Cerrado"
+                            : "Habilitado"}
+                        </strong>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
