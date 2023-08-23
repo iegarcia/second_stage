@@ -1,5 +1,9 @@
 import { Button, Form, FormLabel, Modal } from "react-bootstrap";
-import { AUDITOR_ROLE, businessCategories } from "../assets/js/functions";
+import {
+  AUDITOR_ROLE,
+  businessCategories,
+  showMessage,
+} from "../assets/js/functions";
 import { useEffect, useState } from "react";
 import { sendMail } from "../services/email";
 import Loading from "./Loading";
@@ -71,10 +75,15 @@ const ModalEdit = ({ show, handlerClose, userData }) => {
       await updateUser(person, userData);
 
       setLoading(false);
-      handlerClose();
-      window.location.reload();
+      showMessage("El usuario se ha modificado", "success");
+
+      setTimeout(() => {
+        handlerClose();
+        window.location.reload();
+      }, 2000);
     } catch (error) {
       console.log(error);
+      showMessage(error, "error");
     }
   };
 

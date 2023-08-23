@@ -33,7 +33,6 @@ const Home = () => {
       name: `${d.name} - ${d.business}`,
       category: d.category,
     }));
-    console.log(attendees);
     const scores = await getDbData("puntajes");
 
     const results = {};

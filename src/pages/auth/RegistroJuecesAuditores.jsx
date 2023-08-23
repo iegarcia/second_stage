@@ -70,7 +70,7 @@ const RegistroJuecesAuditores = () => {
 
       try {
         const formData = new FormData(e.target);
-        await sendMail(formDatas);
+        await sendMail(formData);
       } catch (error) {
         console.log(error);
         setError("Ocurrió un error al notificar al usuario");

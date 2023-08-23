@@ -84,7 +84,7 @@ export const getUser = () => auth.currentUser;
 const changeEmail = (newEmail) => updateEmail(auth.currentUser, newEmail);
 
 export const updateUser = async (user, data) => {
-  if (user.email == data.email) {
+  if (user.email != data.email) {
     await reauthenticateUser(data);
     //Cambiar email usando la sesion del usuario a modificar
     await changeEmail(user.email);

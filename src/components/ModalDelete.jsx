@@ -3,25 +3,26 @@ import { deleteStoredUser } from "../services/db";
 import { useState } from "react";
 import Loading from "./Loading";
 import AlertMessage from "./AlertMessage";
+import { showMessage } from "../assets/js/functions";
 
 const ModalDelete = (props) => {
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState(false);
+  // const [message, setMessage] = useState(false);
 
   const handlerDelete = async () => {
     try {
       setLoading(true);
       await deleteStoredUser(props.user);
       setLoading(false);
-      setMessage(true);
+      showMessage("El usuario se ha eliminado", "success");
 
       setTimeout(() => {
-        setMessage(false);
         props.onHide();
         window.location.reload();
       }, 2000);
     } catch (error) {
       console.log(error);
+      showMessage(error, "error");
     }
   };
 
@@ -33,11 +34,6 @@ const ModalDelete = (props) => {
         aria-labelledby="contained-modal-title-vcenter"
         centered
       >
-        <AlertMessage
-          hide={!message}
-          color="info"
-          message={"El usuario se ha eliminado"}
-        />
         <Modal.Header>
           <Modal.Title id="contained-modal-title-vcenter">
             Eliminar usuario - {props.user.name}
