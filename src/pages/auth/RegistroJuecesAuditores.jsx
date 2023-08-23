@@ -181,7 +181,7 @@ const RegistroJuecesAuditores = () => {
                   ))}
                 </div>
                 <div>
-                  {businessCategories.slice(6, 10).map((c, idx) => (
+                  {businessCategories.slice(5, 10).map((c, idx) => (
                     <Form.Check
                       key={idx}
                       type="checkbox"

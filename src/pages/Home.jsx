@@ -55,7 +55,10 @@ const Home = () => {
   };
 
   const processEmails = async () => {
-    const emails = data.map((d) => d.email);
+    const emails = data.map((d) => ({
+      email: d.email,
+      category: d.category,
+    }));
     const result = await assessmentAvailable(emails);
     return result;
   };
@@ -78,6 +81,7 @@ const Home = () => {
           setClosed(assessmentClosed);
 
           const ready = await processEmails();
+
           setAvailable(ready); //Datos disponibles para evaluar
 
           const user = JSON.parse(localStorage.getItem("userData"));
@@ -162,7 +166,9 @@ const Home = () => {
                       <td>{shortText(d.business)}</td>
                       <td>{shortText(d.category)}</td>
 
-                      <td className="text-center">{isAvailable(d.email)}</td>
+                      <td className="text-center">
+                        {isAvailable(`${d.email}-${d.category}`)}
+                      </td>
                       <td
                         className={`text-center ${
                           isClosed(`${d.name} - ${d.business}`)

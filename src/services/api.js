@@ -102,23 +102,25 @@ export const assessmentAvailable = async (emails) => {
   const results = {}; // Objeto para almacenar los resultados
 
   //Iterar array mails
-  emails.forEach((email) => {
+  emails.forEach((e) => {
     let emailExists = false;
-
     //Iterar datos obtenidos
     data.forEach((obj) => {
       //Diferente a formulario de inscripcion
       if (obj.form_id !== "2768") {
         const fieldsObj = JSON.parse(obj.fields); //Formatear
         const fieldsString = JSON.stringify(fieldsObj); //Convertir a string
-        if (fieldsString.indexOf(email) !== -1) {
+        // console.log(fieldsString);
+        if (
+          fieldsString.indexOf(e.email) !== -1 &&
+          fieldsString.indexOf(e.category) !== -1
+        ) {
           //Ubicar mail dentro del string
           emailExists = true; //Si lo encontro cambiar la bandera
         }
       }
     });
-
-    results[email] = emailExists; // Almacena el resultado en el objeto de resultados, usando los emails como claves
+    results[`${e.email}-${e.category}`] = emailExists; // Almacena el resultado en el objeto de resultados, usando los emails junto con su categoría como claves
   });
 
   return results; // Devuelve el objeto de resultados

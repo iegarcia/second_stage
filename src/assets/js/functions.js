@@ -19,7 +19,7 @@ export const AUDITOR_ROLE = 2;
 
 export const INTEGRADO = "3491";
 export const SOSTENIBILIDAD = "3458";
-export const INNOVACION = "2764";
+export const INNOVACION = "2784";
 export const GRUPO_UNO = "2939";
 export const GRUPO_DOS = "2899";
 
@@ -73,6 +73,7 @@ export const isEmail = (text) => {
 };
 
 export const redirectToEval = (formId, attId, id) => {
+  console.log(formId, attId, id);
   let res = "";
 
   switch (formId) {
