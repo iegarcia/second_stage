@@ -33,7 +33,7 @@ const Home = () => {
       name: `${d.name} - ${d.business}`,
       category: d.category,
     }));
-
+    console.log(attendees);
     const scores = await getDbData("puntajes");
 
     const results = {};
@@ -44,13 +44,13 @@ const Home = () => {
         (s) => s.category === att.category && s.name === att.name
       );
 
+      // console.log(matchingEntry);
       if (matchingEntry) {
         isClosed = true;
       }
 
       results[att.name] = isClosed;
     });
-
     return results;
   };
 

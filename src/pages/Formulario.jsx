@@ -516,6 +516,9 @@ const Formulario = () => {
           </Link>
         ) : (
           <>
+            <Link to="/platform">
+              <Button variant="info">Atras</Button>
+            </Link>{" "}
             <Button type="submit" variant="primary">
               Enviar
             </Button>{" "}

@@ -4,7 +4,7 @@ import Logo from "../../assets/img/logo.png";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useData } from "../../context/DataContext";
 import { getAttendeeData, saveScore, storeData } from "../../services/db";
-import { TIMEOUT, isClosed } from "../../assets/js/functions";
+import { TIMEOUT, isClosed, showMessage } from "../../assets/js/functions";
 import Loading from "../../components/Loading";
 import ErrorModal from "../../components/ErrorModal";
 import AlertMessage from "../../components/AlertMessage";
@@ -23,7 +23,8 @@ const ReporteSostenibilidad = () => {
   const [datos, setDatos] = useState({
     personaEmpresaOrganizacion: "",
     nombreAnioReporte: "",
-    categoria: "Reporte de Sostenibilidad",
+    categoria:
+      "Reporte de Sostenibilidad - Aplica a organizaciones que reporten hace 3 años máximo (o 4 años si el reporte fuese bienal)",
     puntajes: {
       cartaGerenciaGeneral: "",
       usoLineamientos: "",
@@ -83,7 +84,7 @@ const ReporteSostenibilidad = () => {
     try {
       setLoading(true);
       await storeData(
-        "sustentabilidad",
+        "sostenibilidad",
         datos,
         datos.personaEmpresaOrganizacion
       );
@@ -820,10 +821,13 @@ const ReporteSostenibilidad = () => {
         <br />
         {isClosed(user.role, datos.parcial) ? (
           <Link to="/platform">
-            <Button variant="primary">Atras</Button>
+            <Button variant="info">Atras</Button>
           </Link>
         ) : (
           <>
+            <Link to="/platform">
+              <Button variant="info">Atras</Button>
+            </Link>{" "}
             <Button type="submit" variant="primary">
               Enviar
             </Button>{" "}

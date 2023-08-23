@@ -9,7 +9,7 @@ export const businessCategories = [
   "Sector Público",
   "Proyectos Mixtos",
   "Reporte de Sostenibilidad - Aplica a organizaciones que reporten hace 3 años máximo (o 4 años si el reporte fuese bienal)",
-  "Innovación en Reporte de Sostenibilidad - Aplica a organizaciones que reporten hace mas de 3 años",
+  "Innovación en Reporte de Sostenibilidad - Aplica a organizaciones que reporten desde hace más de 3 años",
   "Reporte Integrado",
 ];
 
@@ -73,7 +73,6 @@ export const isEmail = (text) => {
 };
 
 export const redirectToEval = (formId, attId, id) => {
-  console.log(formId, attId, id);
   let res = "";
 
   switch (formId) {

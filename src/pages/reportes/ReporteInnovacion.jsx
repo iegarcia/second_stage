@@ -36,7 +36,8 @@ const ReporteInnovacion = () => {
   const [datos, setDatos] = useState({
     personaEmpresaOrganizacion: "",
     nombreAnioReporte: "",
-    categoria: "Innovación en Reporte de Sostenibilidad",
+    categoria:
+      "Innovación en Reporte de Sostenibilidad - Aplica a organizaciones que reporten desde hace más de 3 años",
     juez: "",
     innovacionLograda: "",
     tipoInnovacion: "",
@@ -81,6 +82,7 @@ const ReporteInnovacion = () => {
 
   useEffect(() => {
     const currentUser = getUser();
+    const userName = JSON.parse(localStorage.getItem("userData")).name;
 
     if (innovacion === null || innovacion == undefined) {
       datos["parcial"] = false;
@@ -106,7 +108,7 @@ const ReporteInnovacion = () => {
         setHeaderData(header);
         setDatos({
           ...datos,
-          juez: currentUser.displayName,
+          juez: currentUser.displayName || userName,
           personaEmpresaOrganizacion: `${header.name} - ${header.business}`,
           nombreAnioReporte: header.report,
           innovacionLograda: header.innovation,
@@ -222,7 +224,11 @@ const ReporteInnovacion = () => {
           </Form.Label>
           <p>
             <strong>
-              {headerData ? headerData.innovation : "Cargando..."}
+              {headerData
+                ? headerData.innovation
+                  ? headerData.innovation
+                  : "No hay datos "
+                : "Cargando..."}
             </strong>
           </p>
           {/* <Form.Control
@@ -310,6 +316,9 @@ const ReporteInnovacion = () => {
           </Link>
         ) : (
           <>
+            <Link to="/platform">
+              <Button variant="info">Atras</Button>
+            </Link>{" "}
             <Button type="submit" variant="primary">
               Enviar
             </Button>{" "}
