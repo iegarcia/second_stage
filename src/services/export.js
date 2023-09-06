@@ -17,9 +17,10 @@ export const exportToExcel = (data, filename) => {
 
   saveAs(blob, filename);
 };
-
 export const exportRankingDataToPDF = (score) => {
   const doc = new jsPDF();
+  const regex = / - Aplica a/g;
+  let text = "";
 
   const maxScoresByCategory = score.map((categoryObj) => {
     const maxScoreObj = categoryObj.score.reduce((maxObj, currentObj) => {
@@ -39,18 +40,44 @@ export const exportRankingDataToPDF = (score) => {
       doc.text("", 10, 20 + index * 30); // Espacio entre categorías
     }
 
-    doc.setFontSize(14);
-    doc.setFont(undefined, "bold");
-    doc.text(`Categoría: ${categoryObj.category}`, 10, 30 + index * 30);
-
     doc.setFontSize(12);
-    doc.setFont(undefined, "normal");
-    doc.text(`Ganador: ${categoryObj.maxScore.name}`, 10, 35 + index * 30);
-    doc.text(
-      `Puntaje máximo: ${categoryObj.maxScore.value}`,
-      10,
-      40 + index * 30
-    );
+    doc.setFont(undefined, "bold");
+
+    if (regex.test(categoryObj.category)) {
+      const splitText = categoryObj.category.split("-");
+      text = `Categoría: ${splitText[0]}`;
+    } else {
+      text = `Categoría: ${categoryObj.category}`;
+    }
+
+    const winnerName = categoryObj.maxScore.name;
+    if (winnerName.length > 80) {
+      const winnerNameLines = doc.splitTextToSize(winnerName, 190); // Adjust width as needed
+
+      const winnerNameY = 35 + index * 30;
+      doc.text(text, 10, 30 + index * 30);
+
+      doc.setFontSize(12);
+      doc.setFont(undefined, "normal");
+
+      doc.text(winnerNameLines, 10, winnerNameY);
+      doc.text(
+        `Puntaje máximo: ${categoryObj.maxScore.value}`,
+        10,
+        winnerNameY + 10
+      );
+    } else {
+      doc.text(text, 10, 30 + index * 30);
+      doc.setFontSize(12);
+      doc.setFont(undefined, "normal");
+
+      doc.text(winnerName, 10, 35 + index * 30);
+      doc.text(
+        `Puntaje máximo: ${categoryObj.maxScore.value}`,
+        10,
+        40 + index * 30
+      );
+    }
   });
 
   doc.save("puntajes_maximos.pdf");

@@ -7,6 +7,7 @@ import AlertMessage from "../components/AlertMessage";
 import Logo from "../assets/img/logo_blanco.png";
 import ExportButton from "../components/ExportButton";
 import { getDbData } from "../services/db";
+import { shortText } from "../assets/js/functions";
 
 document.title = "Home";
 
@@ -17,16 +18,6 @@ const Home = () => {
   const [closed, setClosed] = useState([]);
 
   const { data } = useData();
-
-  function shortText(texto) {
-    const longitudMaxima = 50;
-    if (texto.length <= longitudMaxima) {
-      return texto;
-    }
-
-    const textoAcortado = texto.slice(0, longitudMaxima - 3) + "...";
-    return textoAcortado;
-  }
 
   const getClosedAssessments = async () => {
     const attendees = data.map((d) => ({
@@ -43,7 +34,6 @@ const Home = () => {
         (s) => s.category === att.category && s.name === att.name
       );
 
-      // console.log(matchingEntry);
       if (matchingEntry) {
         isClosed = true;
       }

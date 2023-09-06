@@ -1,6 +1,12 @@
 import ReactECharts from "echarts-for-react";
+import { shortText } from "../assets/js/functions";
 
 const PieChart = ({ data }) => {
+  const newData = data.map((d) => ({
+    name: shortText(d.name),
+    value: d.value,
+  }));
+
   // Configuración del gráfico
   const option = {
     tooltip: {
@@ -12,7 +18,7 @@ const PieChart = ({ data }) => {
         name: "Datos",
         type: "pie",
         radius: "100%",
-        data: data,
+        data: newData,
       },
     ],
   };

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 
 import { Button, Container, Form, FormLabel } from "react-bootstrap";
-import { businessCategories } from "../../assets/js/functions";
+import { businessCategories, showMessage } from "../../assets/js/functions";
 import AlertMessage from "../../components/AlertMessage";
 import { sendMail } from "../../services/email";
 import Loading from "../../components/Loading";
@@ -60,8 +60,8 @@ const RegistroJuecesAuditores = () => {
       setLoading(false);
       setMessage(true); //Mostrar cartel de exito
 
-      const people = await getDbData("people"); //Actualizar tabla usuarios
-      setLoadedPeople(people);
+      // const people = await getDbData("people"); //Actualizar tabla usuarios
+      // setLoadedPeople(people);
 
       //Esperar 3 segundos y ocultar alerta de exito
       setTimeout(() => {
@@ -71,13 +71,15 @@ const RegistroJuecesAuditores = () => {
       try {
         const formData = new FormData(e.target);
         await sendMail(formData);
+        showMessage("El usuario fue notificado");
       } catch (error) {
         console.log(error);
         setError("Ocurrió un error al notificar al usuario");
       }
 
-      e.target.reset(); //Limpiar inputs
-      setPeople({}); //Limpiar estado del componente
+      setTimeout(() => {
+        window.location.reload(); //Limpiar inputs
+      }, 3000);
     } catch (error) {
       console.log(error);
       setLoading(false);

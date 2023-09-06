@@ -95,3 +95,13 @@ export const redirectToEval = (formId, attId, id) => {
 
   return res;
 };
+
+export function shortText(texto) {
+  const longitudMaxima = 50;
+  if (texto.length <= longitudMaxima) {
+    return texto;
+  }
+
+  const textoAcortado = texto.slice(0, longitudMaxima - 3) + "...";
+  return textoAcortado;
+}

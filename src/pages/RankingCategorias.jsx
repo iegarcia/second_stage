@@ -24,7 +24,7 @@ const RankingCategorias = () => {
   };
 
   return (
-    <div style={{ height: "100vh" }}>
+    <>
       <h2 className="text-center">Ranking de categorias</h2>
       <h3>
         En esta seccion vas a poder hacer el seguimiento de los puntajes
@@ -59,7 +59,7 @@ const RankingCategorias = () => {
           />
         )}
       </div>
-    </div>
+    </>
   );
 };
 
