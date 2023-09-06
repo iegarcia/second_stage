@@ -25,6 +25,7 @@ const ReporteSostenibilidad = () => {
     nombreAnioReporte: "",
     categoria:
       "Reporte de Sostenibilidad - Aplica a organizaciones que reporten hace 3 años máximo (o 4 años si el reporte fuese bienal)",
+    juez: "",
     puntajes: {
       cartaGerenciaGeneral: "",
       usoLineamientos: "",
@@ -139,7 +140,9 @@ const ReporteSostenibilidad = () => {
             "sostenibilidad",
             datos.personaEmpresaOrganizacion
           );
-          if (currentData) setDatos(currentData);
+          if (currentData && currentData.juez === user.name) {
+            setDatos(currentData);
+          }
           setLoading(false);
         }
       } catch (error) {

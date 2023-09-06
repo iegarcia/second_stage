@@ -69,7 +69,9 @@ const ReporteInnovacion = () => {
             datos.personaEmpresaOrganizacion
           );
 
-          if (currentData) setDatos(currentData);
+          if (currentData && currentData.juez === user.name) {
+            setDatos(currentData);
+          }
         }
         setLoading(false);
       } catch (error) {

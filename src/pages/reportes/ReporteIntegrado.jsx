@@ -24,6 +24,7 @@ const ReporteIntegrado = () => {
   const [datos, setDatos] = useState({
     personaEmpresaOrganizacion: "",
     nombreAnioReporte: "",
+    juez: "",
     categoria: "Reporte Integrado",
     puntajes: {
       descripcionGeneral: "",
@@ -118,7 +119,9 @@ const ReporteIntegrado = () => {
             "integrado",
             datos.personaEmpresaOrganizacion
           );
-          if (currentData) setDatos(currentData);
+          if (currentData && currentData.juez === user.name) {
+            setDatos(currentData);
+          }
           setLoading(false);
         }
       } catch (error) {

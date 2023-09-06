@@ -128,21 +128,16 @@ export const assessmentAvailable = async (emails) => {
 
 export const getDataByCategory = (data) => {
   let filteredData = null;
-  try {
-    // const data = await getInscriptionsData();
 
-    if (data != undefined) {
-      let userCategories = JSON.parse(
-        localStorage.getItem("userData")
-      ).categories;
+  if (data != undefined) {
+    let userCategories = JSON.parse(
+      localStorage.getItem("userData")
+    ).categories;
 
-      filteredData = data.filter((i) => userCategories.includes(i.category));
-    }
-
-    return filteredData;
-  } catch (error) {
-    console.log(error);
+    filteredData = data.filter((i) => userCategories.includes(i.category));
   }
+
+  return filteredData;
 };
 
 const cleanData = (data) => {

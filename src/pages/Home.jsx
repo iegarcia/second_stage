@@ -58,8 +58,11 @@ const Home = () => {
   };
   const isClosed = (key) => {
     //Si la clave existe, esta disponible
-
     return closed && closed[key];
+  };
+
+  const filterEnable = (forms) => {
+    return forms.filter((f) => isAvailable(`${f.email}-${f.category}`) == "✔");
   };
 
   useEffect(() => {
@@ -82,9 +85,10 @@ const Home = () => {
           //Si el usuario es un juez, mostrar categorías asignadas
           if (user.role == 1) {
             setEnable(false);
-            let forms = getDataByCategory(data);
+            const forms = getDataByCategory(data);
+            const formsEnable = filterEnable(forms);
 
-            setInscriptions(forms);
+            setInscriptions(formsEnable);
           } else {
             setEnable(true);
             setInscriptions(data);

@@ -12,7 +12,7 @@ import {
   validateMentionScore,
   validateScore,
 } from "../assets/js/functions";
-import { getAttendeeData, saveScore, storeData } from "../services/db";
+import { getAttendeeData, getUser, saveScore, storeData } from "../services/db";
 import Loading from "../components/Loading";
 import ErrorModal from "../components/ErrorModal";
 
@@ -31,6 +31,7 @@ const Formulario = () => {
     personaEmpresaOrganizacion: "",
     iniciativa: "",
     categoria: "",
+    juez: "",
     puntajes: {
       iniciativaGeneral: "",
       gestionAmbiental: "",
@@ -49,6 +50,7 @@ const Formulario = () => {
   });
 
   const navigate = useNavigate();
+  const currentUser = getUser();
 
   const getTotalScore = () => {
     const iniciativaGeneral = parseInt(datos.puntajes.iniciativaGeneral) || 0;
@@ -70,8 +72,10 @@ const Formulario = () => {
             "formulario_evaluacion",
             datos.personaEmpresaOrganizacion
           );
+          if (currentData && currentData.juez === user.name) {
+            setDatos(currentData);
+          }
 
-          if (currentData) setDatos(currentData);
           setLoading(false);
         }
       } catch (error) {
@@ -102,6 +106,7 @@ const Formulario = () => {
           personaEmpresaOrganizacion: `${header.name} - ${header.business}`,
           iniciativa: header.initiative,
           categoria: header.category,
+          juez: currentUser.displayName || user.name,
         });
       }
       setLoading(false);
