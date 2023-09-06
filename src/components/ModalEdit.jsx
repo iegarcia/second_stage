@@ -122,7 +122,7 @@ const ModalEdit = ({ show, handlerClose, userData }) => {
               <Form.Control
                 type="email"
                 name="email"
-                placeholder="cosme-fulanito@gmail.com"
+                placeholder="mail@dominio.com"
                 value={person.email}
                 onChange={handleChange}
                 required

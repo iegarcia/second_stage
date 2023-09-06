@@ -5,7 +5,6 @@ import { Button, Form } from "react-bootstrap";
 import { getDbDataById } from "../../services/db";
 import AlertMessage from "../../components/AlertMessage";
 import Loading from "../../components/Loading";
-import { Navigate } from "react-router-dom";
 
 const Login = () => {
   const [user, setUser] = useState({
@@ -56,7 +55,7 @@ const Login = () => {
           <Form.Control
             type="email"
             name="email"
-            placeholder="cosme-fulanito@gmail.com"
+            placeholder="mail@dominio.com"
             onChange={handleChange}
           />
         </Form.Group>

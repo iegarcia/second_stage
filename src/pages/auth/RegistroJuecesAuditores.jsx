@@ -151,7 +151,7 @@ const RegistroJuecesAuditores = () => {
             <Form.Control
               type="email"
               name="email"
-              placeholder="cosme-fulanito@gmail.com"
+              placeholder="mail@dominio.com"
               onChange={handleChange}
               required
             />
