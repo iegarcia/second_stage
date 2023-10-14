@@ -3,7 +3,7 @@ import { getDataById, getSecondForm } from "../services/api";
 import { Link, useParams } from "react-router-dom";
 import { Button, Spinner } from "react-bootstrap";
 import AlertMessage from "../components/AlertMessage";
-// import SecondForm from "../components/SecondForm";
+
 import {
   businessCategories,
   isEmail,
@@ -15,7 +15,7 @@ import { exportToPDF } from "../services/export";
 const InscripcionDetalle = () => {
   const { id } = useParams();
   const [attendeeData, setAttendeeData] = useState([]);
-  const [presentation, setPresentation] = useState([]);
+
   const [link, setLink] = useState(null);
 
   const user = JSON.parse(localStorage.getItem("userData"));
@@ -37,8 +37,6 @@ const InscripcionDetalle = () => {
           const values = JSON.parse(form[0].fields);
 
           setAttendeeData(Object.values(values));
-
-          // setPresentation(form);
         }
       } else {
         setAttendeeData(null);
@@ -48,15 +46,7 @@ const InscripcionDetalle = () => {
   }, [id]);
 
   const handlerExport = () => {
-    // let secondFormData = JSON.parse(presentation[0].fields);
     const filename = `${attendeeData[2].value}-${attendeeData[1].value}`;
-
-    // for (const key in secondFormData) {
-    //   attendeeData.push({
-    //     name: secondFormData[key].name,
-    //     value: secondFormData[key].value,
-    //   });
-    // }
 
     exportToPDF(attendeeData, filename);
   };
@@ -141,7 +131,9 @@ const InscripcionDetalle = () => {
                       <li>
                         <strong>{ad.name}:</strong>{" "}
                         {isWebsite(ad.value) ? (
-                          <a href={ad.value}>Ver Adjunto</a>
+                          <a href={ad.value} target="_blank">
+                            Ver Adjunto
+                          </a>
                         ) : (
                           ad.value || "Falta completar"
                         )}
