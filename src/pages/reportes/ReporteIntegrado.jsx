@@ -12,6 +12,8 @@ import AlertMessage from "../../components/AlertMessage";
 const user = JSON.parse(localStorage.getItem("userData"));
 
 const ReporteIntegrado = () => {
+  document.title = "Reporte Integrado";
+
   const { integrado } = useData();
 
   const navigate = useNavigate();
@@ -39,6 +41,7 @@ const ReporteIntegrado = () => {
     puntajeTotal: "",
     comentarios: "",
     parcial: true,
+    state: "",
     aceptacionReglamento: false,
   });
 
@@ -78,9 +81,15 @@ const ReporteIntegrado = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     datos["parcial"] = false;
+    datos["state"] = "closed";
+
     try {
       setLoading(true);
-      await storeData("integrado", datos, datos.personaEmpresaOrganizacion);
+      await storeData(
+        "integrado",
+        datos,
+        `${datos.nombreAnioReporte} - ${datos.juez}`
+      );
       await saveScore(datos);
 
       setLoading(false);
@@ -99,7 +108,13 @@ const ReporteIntegrado = () => {
 
     try {
       setLoading(true);
-      await storeData("integrado", datos, datos.personaEmpresaOrganizacion);
+      await storeData(
+        "integrado",
+        datos,
+        `${datos.nombreAnioReporte} - ${datos.juez}`
+      );
+      datos["puntajeTotal"] = "pending";
+      await saveScore(datos);
       setLoading(false);
       showMessage("Los datos se cargaron correctamente!", "success");
 
@@ -156,6 +171,7 @@ const ReporteIntegrado = () => {
           ...datos,
           personaEmpresaOrganizacion: `${header.name} - ${header.business}`,
           nombreAnioReporte: header.report,
+          juez: user.name,
         });
       }
     }

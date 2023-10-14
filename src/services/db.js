@@ -28,27 +28,50 @@ export const saveScore = async (data) => {
     category: data.categoria,
     name: data.personaEmpresaOrganizacion,
     value: data.puntajeTotal,
+    state: data.state,
+    juez: data.juez,
   };
 
-  await storeData("puntajes", score, data.personaEmpresaOrganizacion);
+  await storeData(
+    "puntajes",
+    score,
+    `${data.personaEmpresaOrganizacion} - ${data.juez}`
+  );
 };
 
 export const getCategoryScore = async () => {
   const dbData = await getDbData("puntajes");
   const groupedData = {};
 
-  // Recorrer el array original y agrupar los objetos por categoría
+  // Recorrer el array original y agrupar los objetos por categoría y nombre
   dbData.forEach((obj) => {
-    // console.log(obj);
     const { category, value, name } = obj;
     if (!groupedData[category]) {
-      groupedData[category] = { category, score: [] };
+      // Si la categoría no existe, crear un objeto para ella
+      groupedData[category] = { category, score: {} };
     }
-    groupedData[category].score.push({ value, name });
+    if (!groupedData[category].score[name]) {
+      // Si el nombre no existe, crear un objeto para el
+      groupedData[category].score[name] = { totalValue: 0, count: 0 };
+    }
+
+    // Preparar valores para promediar, de ser necesario
+    groupedData[category].score[name].totalValue += value;
+    groupedData[category].score[name].count++;
   });
 
-  // Convertir el objeto agrupado a un array de objetos
-  const resultArray = Object.values(groupedData);
+  // Crear la estructura deseada con el puntaje promedio
+  const resultArray = [];
+  for (const category in groupedData) {
+    const { score } = groupedData[category];
+    const scoreArray = Object.entries(score).map(([name, data]) => ({
+      value: data.totalValue / data.count,
+      name,
+    }));
+
+    // Agregar la categoría y el array de puntuaciones al resultado final
+    resultArray.push({ category, score: scoreArray });
+  }
 
   return resultArray;
 };
@@ -93,6 +116,20 @@ export const updateUser = async (user, data) => {
 
   //Guardar informacion actualizada en la BD
   await storeData("people", user, user.code);
+};
+
+export const updateUserReviews = async (newReviews) => {
+  const user = getUser();
+  const docRef = doc(db, "people", user.uid);
+  const docSnap = await getDoc(docRef);
+  const docData = docSnap.data();
+
+  await updateDoc(docRef, {
+    data: {
+      ...docData.data, // Mantén los datos existentes en data
+      reviews: newReviews,
+    },
+  });
 };
 
 export const deleteStoredUser = async (user) => {

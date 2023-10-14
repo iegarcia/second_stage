@@ -9,11 +9,14 @@ import ExportButton from "../components/ExportButton";
 import { getDbData } from "../services/db";
 import { shortText } from "../assets/js/functions";
 
-document.title = "Home";
+const user = JSON.parse(localStorage.getItem("userData"));
 
 const Home = () => {
+  document.title = "Home";
+
   const [inscriptions, setInscriptions] = useState([]);
   const [enable, setEnable] = useState(false);
+  const [filtered, setFiltered] = useState(false);
   const [available, setAvailable] = useState([]);
   const [closed, setClosed] = useState([]);
 
@@ -25,20 +28,25 @@ const Home = () => {
       category: d.category,
     }));
     const scores = await getDbData("puntajes");
-
     const results = {};
 
     attendees.forEach((att) => {
       let isClosed = false;
       const matchingEntry = scores.find(
-        (s) => s.category === att.category && s.name === att.name
+        (s) =>
+          s.category === att.category &&
+          s.name === att.name &&
+          s.juez === user.name
       );
 
       if (matchingEntry) {
         isClosed = true;
+        if (matchingEntry.state == "") {
+          isClosed = "En proceso";
+        }
       }
 
-      results[att.name] = isClosed;
+      results[`${att.name} - ${att.category}`] = isClosed;
     });
     return results;
   };
@@ -57,12 +65,21 @@ const Home = () => {
     return available && available[email] ? "✔" : "❌";
   };
   const isClosed = (key) => {
-    //Si la clave existe, esta disponible
-    return closed && closed[key];
+    //Si la clave existe, esta cerrado
+    let res;
+    if (typeof closed[key] == "string") {
+      res = closed[key];
+    } else {
+      res = closed[key] ? "Cerrado" : "Habilitado";
+    }
+    return res;
   };
 
   const filterEnable = (forms) => {
-    return forms.filter((f) => isAvailable(`${f.email}-${f.category}`) == "✔");
+    const filteredData = forms.filter(
+      (f) => isAvailable(`${f.email}-${f.category}`) == "✔"
+    );
+    return filteredData;
   };
 
   useEffect(() => {
@@ -71,12 +88,9 @@ const Home = () => {
         if (data != undefined) {
           const assessmentClosed = await getClosedAssessments();
           setClosed(assessmentClosed);
-
           const ready = await processEmails();
 
           setAvailable(ready); //Datos disponibles para evaluar
-
-          const user = JSON.parse(localStorage.getItem("userData"));
 
           if (user.firstLogin) {
             window.location.href = "#/changePassword";
@@ -85,10 +99,13 @@ const Home = () => {
           //Si el usuario es un juez, mostrar categorías asignadas
           if (user.role == 1) {
             setEnable(false);
-            const forms = getDataByCategory(data);
-            const formsEnable = filterEnable(forms);
-
-            setInscriptions(formsEnable);
+            const forms = getDataByCategory(data, user.categories); // Obtener inscripciones segun categoria/s asignadas
+            if (forms && forms.length > 0) {
+              //Si existen, filtra los datos por las que estan disponibles para evaluar
+              const formsEnable = filterEnable(forms);
+              setFiltered(true); // Una vez filtradas cambia la bandera filtrado a true
+              setInscriptions(formsEnable); //Carga los datos filtrados en el estado que se muestra en la tabla
+            }
           } else {
             setEnable(true);
             setInscriptions(data);
@@ -101,7 +118,7 @@ const Home = () => {
       }
     }
     run();
-  }, [data, enable]);
+  }, [data, enable, filtered]);
 
   return (
     <div>
@@ -164,15 +181,22 @@ const Home = () => {
                       </td>
                       <td
                         className={`text-center ${
-                          isClosed(`${d.name} - ${d.business}`)
+                          isClosed(
+                            `${d.name} - ${d.business} - ${d.category}`
+                          ) == "En proceso"
+                            ? "bg-info"
+                            : isClosed(
+                                `${d.name} - ${d.business} - ${d.category}`
+                              ) == "Cerrado"
                             ? "bg-danger"
                             : "bg-success"
-                        } text-light`}
+                        }
+                         text-light`}
                       >
                         <strong>
-                          {isClosed(`${d.name} - ${d.business}`)
-                            ? "Cerrado"
-                            : "Habilitado"}
+                          {isClosed(
+                            `${d.name} - ${d.business} - ${d.category}`
+                          )}
                         </strong>
                       </td>
                     </tr>

@@ -19,6 +19,8 @@ import ErrorModal from "../components/ErrorModal";
 const user = JSON.parse(localStorage.getItem("userData"));
 
 const Formulario = () => {
+  document.title = "Formulario de Evaluacion";
+
   const { id } = useParams();
   const { data } = useData();
   // const data = null;
@@ -46,11 +48,11 @@ const Formulario = () => {
     puntajeTotal: "",
     comentarios: "",
     parcial: true,
+    state: "",
     aceptacionReglamento: false,
   });
 
   const navigate = useNavigate();
-  const currentUser = getUser();
 
   const getTotalScore = () => {
     const iniciativaGeneral = parseInt(datos.puntajes.iniciativaGeneral) || 0;
@@ -70,8 +72,9 @@ const Formulario = () => {
         if (datos.personaEmpresaOrganizacion != "") {
           let currentData = await getAttendeeData(
             "formulario_evaluacion",
-            datos.personaEmpresaOrganizacion
+            `${datos.iniciativa} - ${datos.juez}`
           );
+
           if (currentData && currentData.juez === user.name) {
             setDatos(currentData);
           }
@@ -106,7 +109,7 @@ const Formulario = () => {
           personaEmpresaOrganizacion: `${header.name} - ${header.business}`,
           iniciativa: header.initiative,
           categoria: header.category,
-          juez: currentUser.displayName || user.name,
+          juez: user.name,
         });
       }
       setLoading(false);
@@ -174,8 +177,10 @@ const Formulario = () => {
       await storeData(
         "formulario_evaluacion",
         datos,
-        datos.personaEmpresaOrganizacion
+        `${datos.iniciativa} - ${datos.juez}`
       );
+      datos["puntajeTotal"] = "pending";
+      await saveScore(datos);
       setLoading(false);
       showMessage("Los datos se cargaron correctamente!", "success");
 
@@ -190,15 +195,18 @@ const Formulario = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     datos["parcial"] = false;
+    datos["state"] = "closed";
 
     try {
       setLoading(true);
+
       await storeData(
         "formulario_evaluacion",
         datos,
-        datos.personaEmpresaOrganizacion
+        `${datos.iniciativa} - ${datos.juez}`
       );
       await saveScore(datos);
+
       setLoading(false);
       showMessage("Los datos se cargaron correctamente!", "success");
 

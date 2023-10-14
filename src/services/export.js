@@ -104,26 +104,26 @@ export const exportToPDF = (data, title) => {
   let yPosition = margin;
 
   data.forEach((item, index) => {
-    if (index === 11) {
-      // index en el cual arrancan los datos de la segunda instancia
-      doc.setFontSize(16);
-      doc.setFont(undefined, "bold");
-      doc.text(
-        "Datos Segunda instancia",
-        doc.internal.pageSize.width / 2,
-        yPosition,
-        { align: "center" }
-      );
-      yPosition += 5; // Espaciado después de la línea
-      doc.setDrawColor(0); // Color de la línea (negro)
-      doc.line(
-        margin,
-        yPosition,
-        doc.internal.pageSize.width - margin,
-        yPosition
-      );
-      yPosition += 10; // Espaciado después del texto agregado
-    }
+    // if (index === 11) {
+    //   // index en el cual arrancan los datos de la segunda instancia
+    //   doc.setFontSize(16);
+    //   doc.setFont(undefined, "bold");
+    //   doc.text(
+    //     "Datos Segunda instancia",
+    //     doc.internal.pageSize.width / 2,
+    //     yPosition,
+    //     { align: "center" }
+    //   );
+    //   yPosition += 5; // Espaciado después de la línea
+    //   doc.setDrawColor(0); // Color de la línea (negro)
+    //   doc.line(
+    //     margin,
+    //     yPosition,
+    //     doc.internal.pageSize.width - margin,
+    //     yPosition
+    //   );
+    //   yPosition += 10; // Espaciado después del texto agregado
+    // }
 
     const nameLines = doc.splitTextToSize(item.name, 190);
     nameLines.forEach((l) => {
@@ -150,7 +150,7 @@ export const exportToPDF = (data, title) => {
     }
   });
 
-  doc.save(`detalle inscripcion ${title}.pdf`);
+  doc.save(`detalle ${title}.pdf`);
 };
 
 export const buildExport = async (name) => {

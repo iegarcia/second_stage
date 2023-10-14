@@ -12,6 +12,8 @@ import AlertMessage from "../../components/AlertMessage";
 const user = JSON.parse(localStorage.getItem("userData"));
 
 const ReporteSostenibilidad = () => {
+  document.title = "Reporte de Sostenibilidad";
+
   const { id } = useParams();
   const { sostenibilidad } = useData();
   const [headerData, setHeaderData] = useState(null);
@@ -52,6 +54,7 @@ const ReporteSostenibilidad = () => {
     puntajeTotal: "0",
     comentarios: "",
     parcial: true,
+    state: "",
     aceptacionReglamento: false,
   });
 
@@ -87,8 +90,11 @@ const ReporteSostenibilidad = () => {
       await storeData(
         "sostenibilidad",
         datos,
-        datos.personaEmpresaOrganizacion
+        `${datos.nombreAnioReporte} - ${datos.juez}`
       );
+      datos["puntajeTotal"] = "pending";
+      await saveScore(datos);
+
       setLoading(false);
       showMessage("Los datos se cargaron correctamente!", "success");
 
@@ -111,12 +117,14 @@ const ReporteSostenibilidad = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     datos["parcial"] = false;
+    datos["state"] = "closed";
+
     try {
       setLoading(true);
       await storeData(
         "sostenibilidad",
         datos,
-        datos.personaEmpresaOrganizacion
+        `${datos.nombreAnioReporte} - ${datos.juez}`
       );
       await saveScore(datos);
 
@@ -176,6 +184,7 @@ const ReporteSostenibilidad = () => {
           ...datos,
           personaEmpresaOrganizacion: `${header.name} - ${header.business}`,
           nombreAnioReporte: header.report,
+          juez: user.name,
         });
       }
     }

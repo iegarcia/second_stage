@@ -3,7 +3,7 @@ import { getDataById, getSecondForm } from "../services/api";
 import { Link, useParams } from "react-router-dom";
 import { Button, Spinner } from "react-bootstrap";
 import AlertMessage from "../components/AlertMessage";
-import SecondForm from "../components/SecondForm";
+// import SecondForm from "../components/SecondForm";
 import {
   businessCategories,
   isEmail,
@@ -34,9 +34,12 @@ const InscripcionDetalle = () => {
         const form = await getSecondForm(category, email);
         if (form.length > 0) {
           setLink(redirectToEval(form[0].form_id, form[0].entry_id, id));
-          setPresentation(form);
+          const values = JSON.parse(form[0].fields);
+
+          setAttendeeData(Object.values(values));
+
+          // setPresentation(form);
         }
-        setAttendeeData(data);
       } else {
         setAttendeeData(null);
       }
@@ -45,18 +48,15 @@ const InscripcionDetalle = () => {
   }, [id]);
 
   const handlerExport = () => {
-    let secondFormData = JSON.parse(presentation[0].fields);
-    const filename =
-      attendeeData[3].name === "Empresa / Organización"
-        ? attendeeData[3].value
-        : attendeeData[2].value;
+    // let secondFormData = JSON.parse(presentation[0].fields);
+    const filename = `${attendeeData[2].value}-${attendeeData[1].value}`;
 
-    for (const key in secondFormData) {
-      attendeeData.push({
-        name: secondFormData[key].name,
-        value: secondFormData[key].value,
-      });
-    }
+    // for (const key in secondFormData) {
+    //   attendeeData.push({
+    //     name: secondFormData[key].name,
+    //     value: secondFormData[key].value,
+    //   });
+    // }
 
     exportToPDF(attendeeData, filename);
   };
@@ -152,9 +152,9 @@ const InscripcionDetalle = () => {
                 })}
               </ul>
               <br />
-              {presentation.length > 0 ? (
+              {/* {presentation.length > 0 ? (
                 <SecondForm data={presentation} />
-              ) : null}
+              ) : null} */}
               <br />
               <AlertMessage
                 hide={link ? true : false}

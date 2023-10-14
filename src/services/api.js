@@ -126,14 +126,10 @@ export const assessmentAvailable = async (emails) => {
   return results; // Devuelve el objeto de resultados
 };
 
-export const getDataByCategory = (data) => {
+export const getDataByCategory = (data, userCategories) => {
   let filteredData = null;
 
   if (data != undefined) {
-    let userCategories = JSON.parse(
-      localStorage.getItem("userData")
-    ).categories;
-
     filteredData = data.filter((i) => userCategories.includes(i.category));
   }
 

@@ -25,6 +25,8 @@ import AlertMessage from "../../components/AlertMessage";
 const user = JSON.parse(localStorage.getItem("userData"));
 
 const ReporteInnovacion = () => {
+  document.title = "Innovación en Reporte de Sostenibilidad";
+
   const { innovacion } = useData();
   const { id } = useParams();
   const navigate = useNavigate();
@@ -44,6 +46,7 @@ const ReporteInnovacion = () => {
     puntajeTotal: "",
     comentarios: "",
     parcial: true,
+    state: "",
   });
 
   const handleChange = (event) => {
@@ -66,7 +69,7 @@ const ReporteInnovacion = () => {
         if (datos.personaEmpresaOrganizacion != "") {
           let currentData = await getAttendeeData(
             "innovacion",
-            datos.personaEmpresaOrganizacion
+            `${datos.nombreAnioReporte} - ${datos.juez}`
           );
 
           if (currentData && currentData.juez === user.name) {
@@ -99,7 +102,7 @@ const ReporteInnovacion = () => {
 
       if (formData) {
         const formFields = JSON.parse(formData.fields);
-        // console.log(formFields);
+
         const header = {
           name: formFields[1].value,
           business: formFields[2].value,
@@ -126,7 +129,13 @@ const ReporteInnovacion = () => {
 
     try {
       setLoading(true);
-      await storeData("innovacion", datos, datos.personaEmpresaOrganizacion);
+      await storeData(
+        "innovacion",
+        datos,
+        `${datos.nombreAnioReporte} - ${datos.juez}`
+      );
+      datos["puntajeTotal"] = "pending";
+      await saveScore(datos);
       setLoading(false);
       showMessage("Los datos se cargaron correctamente!", "success");
 
@@ -141,10 +150,15 @@ const ReporteInnovacion = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     datos["parcial"] = false;
+    datos["state"] = "closed";
 
     try {
       setLoading(true);
-      await storeData("innovacion", datos, datos.personaEmpresaOrganizacion);
+      await storeData(
+        "innovacion",
+        datos,
+        `${datos.nombreAnioReporte} - ${datos.juez}`
+      );
       await saveScore(datos);
 
       setLoading(false);
