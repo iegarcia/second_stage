@@ -20,8 +20,20 @@ const InscripcionDetalle = () => {
 
   const user = JSON.parse(localStorage.getItem("userData"));
 
-  document.title = "Detalle inscripción";
+  document.title = "Presentacion";
 
+  function decodeSpecialCharacters(str) {
+    // Reemplazar las secuencias Unicode y eliminar las barras diagonales
+    return str
+      .replace(/\\u00([0-9a-f]{2})/g, (match, hex) =>
+        String.fromCharCode(parseInt(hex, 16))
+      )
+      .replace(/\\/g, "")
+      .replace(/u201c/g, "“")
+      .replace(/u201d/g, "”")
+      .replace(/ rn/g, "\n")
+      .replace(/u2713/g, "");
+  }
   useEffect(() => {
     async function run() {
       const data = await getDataById(id);
@@ -34,9 +46,28 @@ const InscripcionDetalle = () => {
         const form = await getSecondForm(category, email);
         if (form.length > 0) {
           setLink(redirectToEval(form[0].form_id, form[0].entry_id, id));
-          const values = JSON.parse(form[0].fields);
 
-          setAttendeeData(Object.values(values));
+          const regex = /"name":"(.*?)","value":"(.*?)"/g;
+          const results = [];
+
+          let match;
+          let idx = 0; // Variable para llevar un seguimiento de la posición
+
+          while ((match = regex.exec(form[0].fields)) !== null) {
+            const name = decodeSpecialCharacters(match[1]);
+
+            const value = decodeSpecialCharacters(match[2]);
+            console.log(value);
+            if (!name.includes(".pdf")) {
+              results.push({ idx, name, value }); // Agregamos 'idx' al objeto para obtener un identificador de posición
+            }
+
+            idx++; // Incrementamos el índice
+          }
+          // console.log(form[0].fields);
+          setAttendeeData(results);
+        } else {
+          setAttendeeData(null);
         }
       } else {
         setAttendeeData(null);
@@ -46,7 +77,7 @@ const InscripcionDetalle = () => {
   }, [id]);
 
   const handlerExport = () => {
-    const filename = `${attendeeData[2].value}-${attendeeData[1].value}`;
+    const filename = `${attendeeData[0].value}-${attendeeData[1].value}`;
 
     exportToPDF(attendeeData, filename);
   };
@@ -77,7 +108,7 @@ const InscripcionDetalle = () => {
           {attendeeData != null ? (
             <>
               <h2 className="text-center text-decoration-underline" id="top">
-                Detalle inscripción
+                Presentación
               </h2>
               <hr />
               <Button
@@ -128,6 +159,27 @@ const InscripcionDetalle = () => {
                 {attendeeData.map((ad) => {
                   return (
                     <>
+                      {ad.idx == 7 ? (
+                        <>
+                          <br />
+                          <h3>Impacto Ambiental</h3> <br />
+                        </>
+                      ) : ad.idx == 11 ? (
+                        <>
+                          <br />
+                          <h3>Impacto Social</h3> <br />
+                        </>
+                      ) : ad.idx == 15 ? (
+                        <>
+                          <br />
+                          <h3>Impacto Económico</h3> <br />
+                        </>
+                      ) : ad.idx == 17 ? (
+                        <>
+                          <br />
+                          <h3>Marco general de la iniciativa</h3> <br />
+                        </>
+                      ) : null}
                       <li>
                         <strong>{ad.name}:</strong>{" "}
                         {isWebsite(ad.value) ? (
@@ -144,9 +196,6 @@ const InscripcionDetalle = () => {
                 })}
               </ul>
               <br />
-              {/* {presentation.length > 0 ? (
-                <SecondForm data={presentation} />
-              ) : null} */}
               <br />
               <AlertMessage
                 hide={link ? true : false}
@@ -175,7 +224,7 @@ const InscripcionDetalle = () => {
             <AlertMessage
               color={"danger"}
               message={
-                "Ocurrio un error al obtener los registros o el participante no existe"
+                "Ocurrio un error al obtener los registros o el participante no ha completado la postulación"
               }
             />
           )}

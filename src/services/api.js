@@ -50,6 +50,7 @@ export const getDataById = async (id) => {
         });
       }
     }
+
     return attendee;
   } catch (error) {
     console.log(error.code);
@@ -63,6 +64,18 @@ export const getInscriptionsData = async () => {
   if (data != undefined) {
     const inscriptions = data.filter((d) => d.form_id === "2768");
     cleanedData = cleanData(inscriptions);
+    cleanedData.sort((a, b) => {
+      const nameA = a.name.toLowerCase();
+      const nameB = b.name.toLowerCase();
+
+      if (nameA < nameB) {
+        return -1;
+      }
+      if (nameA > nameB) {
+        return 1;
+      }
+      return 0;
+    });
   }
   return cleanedData;
 };
@@ -94,7 +107,7 @@ export const getSecondForm = async (category, email) => {
     return false;
   });
   //Omitir los formularios de inscripcion
-  return filter.filter((d) => d.form_id !== "2768");
+  return filter.filter((d) => d.form_id !== "2768" && d.status != "partial");
 };
 
 export const assessmentAvailable = async (emails) => {
