@@ -6,6 +6,7 @@ import AlertMessage from "../components/AlertMessage";
 
 import {
   businessCategories,
+  formatData,
   isEmail,
   isWebsite,
   redirectToEval,
@@ -22,18 +23,6 @@ const InscripcionDetalle = () => {
 
   document.title = "Presentacion";
 
-  function decodeSpecialCharacters(str) {
-    // Reemplazar las secuencias Unicode y eliminar las barras diagonales
-    return str
-      .replace(/\\u00([0-9a-f]{2})/g, (match, hex) =>
-        String.fromCharCode(parseInt(hex, 16))
-      )
-      .replace(/\\/g, "")
-      .replace(/u201c/g, "“")
-      .replace(/u201d/g, "”")
-      .replace(/ rn/g, "\n")
-      .replace(/u2713/g, "");
-  }
   useEffect(() => {
     async function run() {
       const data = await getDataById(id);
@@ -47,24 +36,8 @@ const InscripcionDetalle = () => {
         if (form.length > 0) {
           setLink(redirectToEval(form[0].form_id, form[0].entry_id, id));
 
-          const regex = /"name":"(.*?)","value":"(.*?)"/g;
-          const results = [];
+          const results = formatData(form[0].fields);
 
-          let match;
-          let idx = 0; // Variable para llevar un seguimiento de la posición
-
-          while ((match = regex.exec(form[0].fields)) !== null) {
-            const name = decodeSpecialCharacters(match[1]);
-
-            const value = decodeSpecialCharacters(match[2]);
-            console.log(value);
-            if (!name.includes(".pdf")) {
-              results.push({ idx, name, value }); // Agregamos 'idx' al objeto para obtener un identificador de posición
-            }
-
-            idx++; // Incrementamos el índice
-          }
-          // console.log(form[0].fields);
           setAttendeeData(results);
         } else {
           setAttendeeData(null);
@@ -75,6 +48,16 @@ const InscripcionDetalle = () => {
     }
     run();
   }, [id]);
+
+  const validateCategory = (category) => {
+    return (
+      category !=
+        "Innovación en Reporte de Sostenibilidad - Aplica a organizaciones que reporten desde hace más de 3 años" &&
+      category !=
+        "Reporte de Sostenibilidad - Aplica a organizaciones que reporten hace 3 años máximo (o 4 años si el reporte fuese bienal)" &&
+      category != "Reporte Integrado"
+    );
+  };
 
   const handlerExport = () => {
     const filename = `${attendeeData[0].value}-${attendeeData[1].value}`;
@@ -159,35 +142,47 @@ const InscripcionDetalle = () => {
                 {attendeeData.map((ad) => {
                   return (
                     <>
-                      {ad.idx == 7 ? (
-                        <>
-                          <br />
-                          <h3>Impacto Ambiental</h3> <br />
-                        </>
-                      ) : ad.idx == 11 ? (
-                        <>
-                          <br />
-                          <h3>Impacto Social</h3> <br />
-                        </>
-                      ) : ad.idx == 15 ? (
-                        <>
-                          <br />
-                          <h3>Impacto Económico</h3> <br />
-                        </>
-                      ) : ad.idx == 17 ? (
-                        <>
-                          <br />
-                          <h3>Marco general de la iniciativa</h3> <br />
-                        </>
+                      {validateCategory(attendeeData[3].value) ? (
+                        ad.idx == 7 ? (
+                          <>
+                            <br />
+                            <h3>Impacto Ambiental</h3> <br />
+                          </>
+                        ) : ad.idx == 11 ? (
+                          <>
+                            <br />
+                            <h3>Impacto Social</h3> <br />
+                          </>
+                        ) : ad.idx == 15 ? (
+                          <>
+                            <br />
+                            <h3>Impacto Económico</h3> <br />
+                          </>
+                        ) : ad.idx == 17 ? (
+                          <>
+                            <br />
+                            <h3>Marco general de la iniciativa</h3> <br />
+                          </>
+                        ) : null
                       ) : null}
                       <li>
-                        <strong>{ad.name}:</strong>{" "}
+                        <strong>{ad.name}</strong>{" "}
                         {isWebsite(ad.value) ? (
                           <a href={ad.value} target="_blank">
                             Ver Adjunto
                           </a>
+                        ) : ad.value.includes("\r\n") ? (
+                          <div
+                            dangerouslySetInnerHTML={{
+                              __html: ad.value.replace(/\r\n/g, "<br />"),
+                            }}
+                          />
                         ) : (
-                          ad.value || "Falta completar"
+                          <>
+                            <br />
+                            {ad.value || "Falta Completar"}
+                            <br />
+                          </>
                         )}
                       </li>
                       <hr />
