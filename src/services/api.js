@@ -13,7 +13,7 @@ const url = "https://premiosostenibilidad.com.ar/wp-json/mo/v1";
 
 export const getData = async () => {
   const instance = axios.create({
-    baseURL: url, // Aquí debería ser la URL base, sin el endpoint específico
+    baseURL: url, // Aca va la URL base, sin el endpoint específico
     timeout: 30000,
   });
   try {
@@ -22,6 +22,7 @@ export const getData = async () => {
     return response.data;
   } catch (error) {
     console.log(error.code);
+    return null;
   }
 };
 
@@ -54,6 +55,7 @@ export const getDataById = async (id) => {
     return attendee;
   } catch (error) {
     console.log(error.code);
+    return null;
   }
 };
 

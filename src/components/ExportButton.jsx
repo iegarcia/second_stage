@@ -14,7 +14,7 @@ const ExportButton = () => {
       setLoading(false);
 
       fileData.length > 0
-        ? exportToExcel(fileData, "ranking categorias.xlsx")
+        ? exportToExcel(fileData, `Datos ${e.target.value}.xlsx`)
         : showMessage("No hay datos para exportar", "info");
     } catch (error) {
       throw error;

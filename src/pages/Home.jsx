@@ -207,7 +207,9 @@ const Home = () => {
           ) : (
             <AlertMessage
               color={"danger"}
-              message={"Ocurrio un error al obtener los registros..."}
+              message={
+                "Ocurrió un error al obtener los registros, refresque la pagina e intente nuevamente."
+              }
             />
           )}
         </>

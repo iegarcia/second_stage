@@ -189,6 +189,7 @@ const buildFormulario = (data) => {
     const entryToExport = {
       Nombre: personaEmpresa[0].trim(),
       "Empresa/organizacion": personaEmpresa[1].trim(),
+      Juez: entry.juez,
       Categoria: entry.categoria,
       Iniciativa: entry.iniciativa,
       Justificacion: entry.premioJustificacion,
@@ -218,6 +219,7 @@ const buildSostenibilidad = (data) => {
     const entryToExport = {
       Nombre: personaEmpresa[0].trim(),
       "Empresa/organización": personaEmpresa[1].trim(),
+      Juez: entry.juez,
       Categoria: entry.categoria,
       Reporte: entry.nombreAnioReporte,
     };
@@ -240,9 +242,9 @@ const buildInnovacion = (data) => {
     const personaEmpresa = entry.personaEmpresaOrganizacion.split("-");
 
     const entryToExport = {
-      Juez: entry.juez,
       Nombre: personaEmpresa[0].trim(),
       "Empresa/organización": personaEmpresa[1].trim(),
+      Juez: entry.juez,
       Categoria: entry.categoria,
       Reporte: entry.nombreAnioReporte,
       Innovacion: entry.innovacionLograda,
@@ -265,6 +267,7 @@ const buildIntegrado = (data) => {
     const entryToExport = {
       Nombre: personaEmpresa[0].trim(),
       "Empresa/organización": personaEmpresa[1].trim(),
+      Juez: entry.juez,
       Categoria: entry.categoria,
       Reporte: entry.nombreAnioReporte,
     };

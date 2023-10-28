@@ -64,7 +64,7 @@ const ModalEdit = ({ show, handlerClose, userData }) => {
         formData.append("name", userData.name);
         formData.append(
           "role",
-          userData.role == AUDITOR_ROLE ? "Auditor" : "Juez"
+          userData.role == AUDITOR_ROLE ? "auditor" : "juez"
         );
 
         setPerson({ ...person, ["firstLogin"]: true });
