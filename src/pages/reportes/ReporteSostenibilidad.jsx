@@ -84,25 +84,32 @@ const ReporteSostenibilidad = () => {
 
   const handlerPartialSave = async () => {
     datos["parcial"] = true;
-
-    try {
-      setLoading(true);
-      await storeData(
-        "sostenibilidad",
-        datos,
-        `${datos.nombreAnioReporte} - ${datos.juez}`
+    if (!datos["aceptacionReglamento"]) {
+      showMessage(
+        "Debe marcar la casilla de conformidad para continuar",
+        "error"
       );
-      datos["puntajeTotal"] = "pending";
-      await saveScore(datos);
+    } else {
+      try {
+        setLoading(true);
+        await storeData(
+          "sostenibilidad",
+          datos,
+          `${datos.nombreAnioReporte} - ${datos.juez}`
+        );
+        datos["puntajeTotal"] = "pending";
+        await saveScore(datos);
 
-      setLoading(false);
-      showMessage("Los datos se cargaron correctamente!", "success");
+        setLoading(false);
+        showMessage("Los datos se cargaron correctamente!", "success");
 
-      setTimeout(() => {
-        navigate("/platform");
-      }, TIMEOUT);
-    } catch (error) {
-      console.log(error);
+        setTimeout(() => {
+          navigate("/platform");
+        }, TIMEOUT);
+      } catch (error) {
+        console.log(error);
+        showMessage("Ocurrio un error!", "error");
+      }
     }
   };
 
@@ -146,8 +153,9 @@ const ReporteSostenibilidad = () => {
         if (datos.personaEmpresaOrganizacion != "") {
           let currentData = await getAttendeeData(
             "sostenibilidad",
-            datos.personaEmpresaOrganizacion
+            `${datos.nombreAnioReporte} - ${datos.juez}`
           );
+
           if (currentData && currentData.juez === user.name) {
             setDatos(currentData);
           }

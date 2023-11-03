@@ -100,6 +100,7 @@ const ReporteIntegrado = () => {
       }, TIMEOUT);
     } catch (error) {
       console.log(error);
+      showMessage("Ocurrio un error!", "error");
     }
   };
 
@@ -123,6 +124,7 @@ const ReporteIntegrado = () => {
       }, TIMEOUT);
     } catch (error) {
       console.log(error);
+      showMessage("Ocurrio un error!", "error");
     }
   };
   useEffect(() => {
@@ -132,7 +134,7 @@ const ReporteIntegrado = () => {
         if (datos.personaEmpresaOrganizacion != "") {
           let currentData = await getAttendeeData(
             "integrado",
-            datos.personaEmpresaOrganizacion
+            `${datos.nombreAnioReporte} - ${datos.juez}`
           );
           if (currentData && currentData.juez === user.name) {
             setDatos(currentData);

@@ -106,14 +106,14 @@ const ReporteInnovacion = () => {
         const header = {
           name: formFields[1].value,
           business: formFields[2].value,
-          report: formFields[4].value,
+          report: formFields[4].value.replace(/\//g, "-"),
           innovation: formFields[7].value,
           innovationType: formFields[5].value,
         };
         setHeaderData(header);
         setDatos({
           ...datos,
-          juez: currentUser.displayName || userName,
+          juez: currentUser === null ? userName : currentUser.displayName,
           personaEmpresaOrganizacion: `${header.name} - ${header.business}`,
           nombreAnioReporte: header.report,
           innovacionLograda: header.innovation,
@@ -144,6 +144,7 @@ const ReporteInnovacion = () => {
       }, TIMEOUT);
     } catch (error) {
       console.log(error);
+      showMessage("Ocurrio un error!", "error");
     }
   };
 
@@ -306,7 +307,7 @@ const ReporteInnovacion = () => {
                   min="0"
                   max="10"
                   onInput={clearText}
-                  value={datos.puntaje}
+                  value={datos.puntajeTotal}
                   onChange={handleChange}
                 />
               </td>
