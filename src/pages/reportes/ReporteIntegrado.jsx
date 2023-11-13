@@ -106,25 +106,31 @@ const ReporteIntegrado = () => {
 
   const handlerPartialSave = async () => {
     datos["parcial"] = true;
-
-    try {
-      setLoading(true);
-      await storeData(
-        "integrado",
-        datos,
-        `${datos.nombreAnioReporte} - ${datos.juez}`
+    if (!datos["aceptacionReglamento"]) {
+      showMessage(
+        "Debe marcar la casilla de conformidad para continuar",
+        "error"
       );
-      datos["puntajeTotal"] = "pending";
-      await saveScore(datos);
-      setLoading(false);
-      showMessage("Los datos se cargaron correctamente!", "success");
+    } else {
+      try {
+        setLoading(true);
+        await storeData(
+          "integrado",
+          datos,
+          `${datos.nombreAnioReporte} - ${datos.juez}`
+        );
+        datos["puntajeTotal"] = "pending";
+        await saveScore(datos);
+        setLoading(false);
+        showMessage("Los datos se cargaron correctamente!", "success");
 
-      setTimeout(() => {
-        navigate("/platform");
-      }, TIMEOUT);
-    } catch (error) {
-      console.log(error);
-      showMessage("Ocurrio un error!", "error");
+        setTimeout(() => {
+          navigate("/platform");
+        }, TIMEOUT);
+      } catch (error) {
+        console.log(error);
+        showMessage("Ocurrio un error!", "error");
+      }
     }
   };
   useEffect(() => {

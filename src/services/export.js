@@ -6,7 +6,6 @@ import { getDbData } from "./db";
 export const exportToExcel = (data, filename) => {
   const workbook = XLSX.utils.book_new();
   const worksheet = XLSX.utils.json_to_sheet(data);
-
   XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
 
   const excelBuffer = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
@@ -159,6 +158,9 @@ export const buildExport = async (name) => {
   return buildExportByCategory(name, dbData);
 };
 
+const sortScoreKeys = (score) =>
+  Object.keys(score).sort((a, b) => a.localeCompare(b));
+
 const buildExportByCategory = (name, data) => {
   let toExport = null;
 
@@ -200,9 +202,10 @@ const buildFormulario = (data) => {
     };
 
     // Iterar a través de las propiedades de puntajes y agregarlas como preguntas genéricas
-    Object.keys(puntajes).forEach((key, index) => {
-      entryToExport[`puntaje pregunta ${index + 1}`] = puntajes[key];
+    sortScoreKeys(puntajes).forEach((key) => {
+      entryToExport[key] = puntajes[key];
     });
+
     entryToExport["Total"] = entry.puntajeTotal;
     entryToExport["Comentarios"] = entry.comentarios || "n/a";
 
@@ -210,8 +213,10 @@ const buildFormulario = (data) => {
   });
   return dataToExport;
 };
+
 const buildSostenibilidad = (data) => {
   const dataToExport = [];
+
   data.forEach((entry) => {
     const personaEmpresa = entry.personaEmpresaOrganizacion.split("-");
     const puntajes = entry.puntajes;
@@ -224,10 +229,11 @@ const buildSostenibilidad = (data) => {
       Reporte: entry.nombreAnioReporte,
     };
 
-    // Iterar a través de las propiedades de puntajes y agregarlas como preguntas genéricas
-    Object.keys(puntajes).forEach((key, index) => {
-      entryToExport[`puntaje pregunta ${index + 1}`] = puntajes[key];
+    // Iterar a través del orden de columnas y agregarlas al objeto
+    sortScoreKeys(puntajes).forEach((key) => {
+      entryToExport[key] = puntajes[key];
     });
+
     entryToExport["Total"] = entry.puntajeTotal;
     entryToExport["Comentarios"] = entry.comentarios || "n/a";
 
@@ -250,7 +256,7 @@ const buildInnovacion = (data) => {
       Innovacion: entry.innovacionLograda,
       "Tipo de innovación": entry.tipoInnovacion,
       Puntaje: entry.puntajeTotal,
-      Comentarios: entry.comentarios,
+      Comentarios: entry.comentarios || "n/a",
     };
 
     dataToExport.push(entryToExport);
@@ -273,9 +279,11 @@ const buildIntegrado = (data) => {
     };
 
     // Iterar a través de las propiedades de puntajes y agregarlas como preguntas genéricas
-    Object.keys(puntajes).forEach((key, index) => {
-      entryToExport[`puntaje pregunta ${index + 1}`] = puntajes[key];
+
+    sortScoreKeys(puntajes).forEach((key) => {
+      entryToExport[key] = puntajes[key];
     });
+
     entryToExport["Total"] = entry.puntajeTotal;
     entryToExport["Comentarios"] = entry.comentarios || "n/a";
 
