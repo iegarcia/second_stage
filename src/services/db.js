@@ -154,3 +154,21 @@ export const firstLoginComplete = async (newPass) => {
     },
   });
 };
+
+export const deleteDbData = () => {
+  const collections = [
+    "formulario_evaluacion",
+    "innovacion",
+    "integrado",
+    // "puntajes",
+    "sostenibilidad",
+  ];
+
+  collections.forEach(async (c) => {
+    const querySnapshot = await getDocs(collection(db, c));
+
+    querySnapshot.forEach(async (document) => {
+      await deleteDoc(doc(db, c, document.id));
+    });
+  });
+};

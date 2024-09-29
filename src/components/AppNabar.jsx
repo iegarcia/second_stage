@@ -39,11 +39,8 @@ const AppNavbar = () => {
                 >
                   {user.role == ADMIN_ROLE ? (
                     <>
-                      <NavDropdown.Item href="#/ranking">
-                        Ranking categorias
-                      </NavDropdown.Item>
-                      <NavDropdown.Item href="#/addJudge">
-                        Registrar Jueces/auditores
+                      <NavDropdown.Item href="#/panel">
+                        Panel de control
                       </NavDropdown.Item>
                       <hr />
                       <NavDropdown.Item onClick={handlerLogout}>

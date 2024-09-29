@@ -8,12 +8,14 @@ import AppNavbar from "./components/AppNabar";
 
 import Home from "./pages/Home";
 import Formulario from "./pages/Formulario";
-import RankingCategorias from "./pages/RankingCategorias";
 import InscripcionDetalle from "./pages/InscripcionDetalle";
 
 import Login from "./pages/auth/Login";
 import ChangePassword from "./pages/auth/ChangePassword";
-import RegistroJuecesAuditores from "./pages/auth/RegistroJuecesAuditores";
+
+import Panel from "./pages/admin/Panel";
+import RegistroJuecesAuditores from "./pages/admin/RegistroJuecesAuditores";
+import RankingCategorias from "./pages/admin/RankingCategorias";
 
 import ReporteSostenibilidad from "./pages/reportes/ReporteSostenibilidad";
 import ReporteIntegrado from "./pages/reportes/ReporteIntegrado";
@@ -64,6 +66,14 @@ function App() {
                   element={
                     <ProtectedRoutes>
                       <Home />
+                    </ProtectedRoutes>
+                  }
+                />
+                <Route
+                  path="/panel"
+                  element={
+                    <ProtectedRoutes>
+                      <Panel />
                     </ProtectedRoutes>
                   }
                 />

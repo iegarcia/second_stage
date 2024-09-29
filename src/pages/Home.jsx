@@ -21,6 +21,7 @@ const Home = () => {
   const [closed, setClosed] = useState([]);
 
   const { data } = useData();
+  // const data = null;
 
   const getClosedAssessments = async () => {
     const attendees = data.map((d) => ({
@@ -131,6 +132,7 @@ const Home = () => {
         <hr />
         <br />
       </div>
+
       {inscriptions != null && inscriptions.length === 0 ? (
         <div className="d-flex text-light spinner-container mt-4">
           <Spinner

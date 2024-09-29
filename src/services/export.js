@@ -177,17 +177,39 @@ const buildExportByCategory = (name, data) => {
     case "integrado":
       toExport = buildIntegrado(data);
       break;
+    case "people":
+      toExport = buildPeople(data);
+      break;
   }
 
   return toExport;
 };
 
-const buildFormulario = (data) => {
-  const dataToExport = [];
+const buildPeople = (data) => {
+  const dataToExport = []; //Iniciar array vacio
   data.forEach((entry) => {
-    const personaEmpresa = entry.personaEmpresaOrganizacion.split("-");
-    const puntajes = entry.puntajes;
+    const categorias = entry.categories;
 
+    const entryToExport = {
+      Nombre: entry.name,
+      Email: entry.email,
+      Rol: entry.role === 1 ? "Juez" : "Auditor",
+      Categorias: categorias.length > 0 ? categorias.join(", ") : "n/a",
+    };
+
+    dataToExport.push(entryToExport);
+  });
+  return dataToExport;
+};
+
+const buildFormulario = (data) => {
+  const dataToExport = []; // Iniciar array vacio
+  data.forEach((entry) => {
+    //Recorrer la info obtenida de la BD
+    const personaEmpresa = entry.personaEmpresaOrganizacion.split("-"); // Separar el representante de la empresa
+    const puntajes = entry.puntajes; //Obtener los puntajes cargados por el juez
+
+    // Armar la estructura de la informacion para exportar (Columnas excel)
     const entryToExport = {
       Nombre: personaEmpresa[0].trim(),
       "Empresa/organizacion": personaEmpresa[1].trim(),
@@ -205,10 +227,11 @@ const buildFormulario = (data) => {
     sortScoreKeys(puntajes).forEach((key) => {
       entryToExport[key] = puntajes[key];
     });
-
+    // Agregar el puntaje total de la evaluacion y los comentarios, si los hay
     entryToExport["Total"] = entry.puntajeTotal;
     entryToExport["Comentarios"] = entry.comentarios || "n/a";
 
+    //Una vez la informacion de cada elemento se preparo, esta se carga a la info para exportar
     dataToExport.push(entryToExport);
   });
   return dataToExport;
