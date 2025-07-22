@@ -62,7 +62,7 @@ const InscripcionDetalle = () => {
   const handlerExport = () => {
     const filename = `${attendeeData[0].value}-${attendeeData[1].value}`;
 
-    exportToPDF(attendeeData, filename);
+    window.print();
   };
 
   const scrollToSection = (id) => {

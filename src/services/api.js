@@ -13,7 +13,7 @@ const url = "https://premiosostenibilidad.com.ar/wp-json/mo/v1";
 
 export const getData = async () => {
   const instance = axios.create({
-    baseURL: url, // Aca va la URL base, sin el endpoint específico
+    baseURL: url,
     timeout: 30000,
   });
   try {
@@ -125,7 +125,6 @@ export const assessmentAvailable = async (emails) => {
       if (obj.form_id !== "2768") {
         const fieldsObj = JSON.parse(obj.fields); //Formatear
         const fieldsString = JSON.stringify(fieldsObj); //Convertir a string
-        // console.log(fieldsString);
         if (
           fieldsString.indexOf(e.email) !== -1 &&
           fieldsString.indexOf(e.category) !== -1
@@ -168,7 +167,6 @@ const cleanData = (data) => {
   });
   return cleanedData;
 };
-
 function getSpecificData(jsonData) {
   let empresa = "";
   let categoría = "";
@@ -177,37 +175,20 @@ function getSpecificData(jsonData) {
   let email = "";
 
   for (const key in jsonData) {
-    if (!isNaN(parseInt(key))) {
-      const item = jsonData[key];
-      if (item.name === "Empresa / Organización") {
-        empresa = item.value;
-      } else if (
-        item.name ===
-        "CATEGORÍA A POSTULAR (seleccione solo una opción) Organización Innovadora, de cualquier ámbito y sector"
-      ) {
-        categoría = item.value;
-      } else if (item.name === "Datos Personales") {
-        nombre = item.value;
-      } else if (item.name === "Nombre de la iniciativa/proyecto/programa") {
-        iniciativa = item.value;
-      } else if (item.name === "Email") {
-        email = item.value;
-      }
-    } else {
-      if (key === "Empresa / Organización") {
-        empresa = jsonData[key];
-      } else if (
-        key ===
-        "CATEGORÍA A POSTULAR (seleccione solo una opción) Organización Innovadora, de cualquier ámbito y sector"
-      ) {
-        categoría = jsonData[key];
-      } else if (key === "Datos Personales") {
-        nombre = jsonData[key];
-      } else if (key === "Nombre de la iniciativa/proyecto/programa") {
-        iniciativa = jsonData[key];
-      } else if (key === "Email") {
-        email = jsonData[key];
-      }
+    const item = jsonData[key];
+    if (item.name === "Empresa / Organización") {
+      empresa = item.value;
+    } else if (
+      item.name ===
+      "CATEGORÍA A POSTULAR (seleccione solo una opción) Organización Innovadora, de cualquier ámbito y sector"
+    ) {
+      categoría = item.value;
+    } else if (item.name === "Datos Personales") {
+      nombre = item.value;
+    } else if (item.name === "Nombre de la iniciativa/proyecto/programa") {
+      iniciativa = item.value;
+    } else if (item.name === "Email") {
+      email = item.value;
     }
   }
 

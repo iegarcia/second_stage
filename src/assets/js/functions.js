@@ -2,7 +2,8 @@ import Swal from "sweetalert2";
 
 export const businessCategories = [
   "Grandes Empresas",
-  "PYMES",
+  "PYMES - Medianas",
+  "PYMES - Chicas",
   "Microemprendimientos",
   "ONGs - Fundaciones Empresarias / Miembros de redes globales",
   "ONGs - Otras",

@@ -103,27 +103,6 @@ export const exportToPDF = (data, title) => {
   let yPosition = margin;
 
   data.forEach((item, index) => {
-    // if (index === 11) {
-    //   // index en el cual arrancan los datos de la segunda instancia
-    //   doc.setFontSize(16);
-    //   doc.setFont(undefined, "bold");
-    //   doc.text(
-    //     "Datos Segunda instancia",
-    //     doc.internal.pageSize.width / 2,
-    //     yPosition,
-    //     { align: "center" }
-    //   );
-    //   yPosition += 5; // Espaciado después de la línea
-    //   doc.setDrawColor(0); // Color de la línea (negro)
-    //   doc.line(
-    //     margin,
-    //     yPosition,
-    //     doc.internal.pageSize.width - margin,
-    //     yPosition
-    //   );
-    //   yPosition += 10; // Espaciado después del texto agregado
-    // }
-
     const nameLines = doc.splitTextToSize(item.name, 190);
     nameLines.forEach((l) => {
       doc.setFontSize(12);
@@ -131,21 +110,52 @@ export const exportToPDF = (data, title) => {
       yPosition += index === 0 ? 0 : 5;
       doc.text(l, margin, yPosition);
     });
-    yPosition += 5;
+    yPosition += 10; // Espacio entre nombre y valor
 
-    const valueLines = doc.splitTextToSize(removeEmojis(item.value), 190); //Separar en 2 lineas textos largos y eliminar emojis
-    valueLines.forEach((line) => {
+    const value = removeEmojis(item.value);
+    const valueLines = doc.splitTextToSize(value, 190); // Separar el valor en líneas si es necesario
+
+    // Opción para ajustar el manejo de texto largo
+    if (valueLines.length > 3) {
+      // Si hay más de 3 líneas, podemos agregar un salto de página
+      // Agregar lógica para manejar textos largos
+      valueLines.forEach((line, index) => {
+        doc.setFontSize(12);
+        doc.setFont(undefined, "normal");
+        doc.text(line, margin, yPosition);
+        yPosition += 5;
+
+        // Salto de página si el texto es largo
+        if (
+          index === 2 &&
+          yPosition + 15 > doc.internal.pageSize.height - margin
+        ) {
+          doc.addPage();
+          yPosition = margin;
+        }
+      });
+    } else {
+      valueLines.forEach((line) => {
+        doc.setFontSize(12);
+        doc.setFont(undefined, "normal");
+        doc.text(line, margin, yPosition);
+        yPosition += 5;
+      });
+    }
+
+    if (item.value === "") {
       doc.setFontSize(12);
       doc.setFont(undefined, "normal");
-      doc.text(line, margin, yPosition);
+      doc.text("Falta Completar", margin, yPosition);
       yPosition += 5;
-    });
+    }
 
-    yPosition += 5;
-    //Si el tamaño del contenido supera la altura de la pagina se agrega otra pagina al documento
-    if (yPosition > doc.internal.pageSize.height - margin) {
+    yPosition += 10; // Espacio después del valor
+
+    // Ajustar la lógica del salto de página
+    if (yPosition + 15 > doc.internal.pageSize.height - margin) {
       doc.addPage();
-      yPosition = margin;
+      yPosition = margin; // Reiniciar la posición en la nueva página
     }
   });
 

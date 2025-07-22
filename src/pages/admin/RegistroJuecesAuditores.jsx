@@ -27,6 +27,8 @@ const RegistroJuecesAuditores = () => {
   const [message, setMessage] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  const mitad = Math.ceil(businessCategories.length / 2);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setPeople({ ...person, [name]: value });
@@ -69,8 +71,15 @@ const RegistroJuecesAuditores = () => {
       }, 3000);
 
       try {
-        const formData = new FormData(e.target);
-        await sendMail(formData);
+        const newJudge = {
+          name: e.target[1].value,
+          email: e.target[2].value,
+          password: e.target[3].value,
+          role: e.target[0].value,
+        };
+
+        await sendMail(newJudge);
+
         showMessage("El usuario fue notificado");
       } catch (error) {
         console.log(error);
@@ -172,7 +181,7 @@ const RegistroJuecesAuditores = () => {
               <hr />
               <div className="d-flex justify-content-around">
                 <div>
-                  {businessCategories.slice(0, 5).map((c, idx) => (
+                  {businessCategories.slice(0, mitad).map((c, idx) => (
                     <Form.Check
                       key={idx}
                       type="checkbox"
@@ -183,7 +192,7 @@ const RegistroJuecesAuditores = () => {
                   ))}
                 </div>
                 <div>
-                  {businessCategories.slice(5, 10).map((c, idx) => (
+                  {businessCategories.slice(mitad).map((c, idx) => (
                     <Form.Check
                       key={idx}
                       type="checkbox"
