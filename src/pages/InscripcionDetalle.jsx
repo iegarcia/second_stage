@@ -141,7 +141,7 @@ const InscripcionDetalle = () => {
               <ul>
                 {attendeeData.map((ad) => {
                   return (
-                    <>
+                    <div key={ad.idx}>
                       {validateCategory(attendeeData[3].value) ? (
                         ad.idx == 7 ? (
                           <>
@@ -180,13 +180,13 @@ const InscripcionDetalle = () => {
                         ) : (
                           <>
                             <br />
-                            {ad.value || "Falta Completar"}
+                            {ad.value}
                             <br />
                           </>
                         )}
                       </li>
                       <hr />
-                    </>
+                    </div>
                   );
                 })}
               </ul>

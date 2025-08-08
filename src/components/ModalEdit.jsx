@@ -30,6 +30,7 @@ const ModalEdit = ({ show, handlerClose, userData }) => {
   };
 
   const handleCheckboxChange = (category) => {
+    if (userCategories[0] === "PYMES") userCategories.shift();
     if (userCategories.includes(category)) {
       setUserCategories(userCategories.filter((c) => c !== category));
     } else {
@@ -45,11 +46,6 @@ const ModalEdit = ({ show, handlerClose, userData }) => {
     setPerson(userData);
   }, [userData]);
 
-  // useEffect(() => {
-  //   setLoading(true);
-  //   setLoading(false);
-  // }, [person]);
-
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -58,17 +54,15 @@ const ModalEdit = ({ show, handlerClose, userData }) => {
       setLoading(true);
 
       if (emailCheck) {
-        const formData = new FormData(e.target);
-        const pass = recoverPass(userData.password, userData.code);
-        formData.append("password", pass);
-        formData.append("name", userData.name);
-        formData.append(
-          "role",
-          userData.role == AUDITOR_ROLE ? "auditor" : "juez"
-        );
+        const newJudge = {
+          name: userData.name,
+          email: e.target[0].value,
+          password: recoverPass(userData.password, userData.code),
+          role: userData.role == AUDITOR_ROLE ? "auditor" : "juez",
+        };
 
         setPerson({ ...person, ["firstLogin"]: true });
-        await sendMail(formData);
+        await sendMail(newJudge);
         setEmailCheck(false);
       }
 
@@ -84,6 +78,7 @@ const ModalEdit = ({ show, handlerClose, userData }) => {
     } catch (error) {
       console.log(error);
       showMessage(error, "error");
+      setLoading(false);
     }
   };
 

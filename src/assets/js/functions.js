@@ -2,6 +2,7 @@ import Swal from "sweetalert2";
 
 export const businessCategories = [
   "Grandes Empresas",
+  // "PYMES",
   "PYMES - Medianas",
   "PYMES - Chicas",
   "Microemprendimientos",
@@ -81,11 +82,18 @@ export const formatData = (data) => {
   const results = [];
   objectsArray.map((o, i) => {
     let formatString = JSON.parse(o.slice(0, -1));
-    results.push({
-      idx: i,
-      name: formatString.name,
-      value: formatString.value,
-    });
+
+    if (
+      formatString.name != "" &&
+      formatString.type != "html" &&
+      formatString.type != "divider"
+    ) {
+      results.push({
+        idx: i,
+        name: formatString.name,
+        value: formatString.value || "Falta completar",
+      });
+    }
   });
 
   return results;
