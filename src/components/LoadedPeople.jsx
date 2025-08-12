@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Accordion, Button, Table } from "react-bootstrap";
 import ModalEdit from "./ModalEdit";
 import ModalDelete from "./ModalDelete";

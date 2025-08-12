@@ -4,7 +4,6 @@ import { useData } from "../context/DataContext";
 import { useEffect, useState } from "react";
 import { assessmentAvailable, getDataByCategory } from "../services/api";
 import AlertMessage from "../components/AlertMessage";
-import Logo from "../assets/img/logo_blanco.png";
 import ExportButton from "../components/ExportButton";
 import { getDbData } from "../services/db";
 import { shortText } from "../assets/js/functions";
@@ -13,6 +12,9 @@ const user = JSON.parse(localStorage.getItem("userData"));
 
 const Home = () => {
   document.title = "Home";
+
+  const Logo =
+    "https://premiosostenibilidad.com.ar/wp-content/uploads/2025/05/INSCRIPCIONES-1536x384.webp";
 
   const [inscriptions, setInscriptions] = useState([]);
   const [enable, setEnable] = useState(false);
