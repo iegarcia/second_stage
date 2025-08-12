@@ -6,7 +6,7 @@ import { assessmentAvailable, getDataByCategory } from "../services/api";
 import AlertMessage from "../components/AlertMessage";
 import ExportButton from "../components/ExportButton";
 import { getDbData } from "../services/db";
-import { shortText } from "../assets/js/functions";
+import { Logo, shortText } from "../assets/js/functions";
 
 const user = JSON.parse(localStorage.getItem("userData"));
 
