@@ -13,9 +13,6 @@ const user = JSON.parse(localStorage.getItem("userData"));
 const Home = () => {
   document.title = "Home";
 
-  const Logo =
-    "https://premiosostenibilidad.com.ar/wp-content/uploads/2025/05/INSCRIPCIONES-1536x384.webp";
-
   const [inscriptions, setInscriptions] = useState([]);
   const [enable, setEnable] = useState(false);
   const [filtered, setFiltered] = useState(false);

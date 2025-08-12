@@ -1,9 +1,13 @@
 import { useEffect, useState } from "react";
 import { Form, Button } from "react-bootstrap";
-import Logo from "../../assets/img/logo.png";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useData } from "../../context/DataContext";
-import { TIMEOUT, isClosed, showMessage } from "../../assets/js/functions";
+import {
+  Logo,
+  TIMEOUT,
+  isClosed,
+  showMessage,
+} from "../../assets/js/functions";
 import { getAttendeeData, saveScore, storeData } from "../../services/db";
 import Loading from "../../components/Loading";
 import ErrorModal from "../../components/ErrorModal";

@@ -27,6 +27,9 @@ export const GRUPO_DOS = "2899";
 
 export const TIMEOUT = 5000;
 
+export const Logo =
+  "https://premiosostenibilidad.com.ar/wp-content/uploads/2025/05/INSCRIPCIONES-1536x384.webp";
+
 export const showMessage = (text, icon) => {
   Swal.fire({
     title: text,

@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Form, Button } from "react-bootstrap";
-import Logo from "../../assets/img/logo.png";
 import {
   JUDGE_ROLE,
+  Logo,
   TIMEOUT,
   clearText,
   isClosed,
