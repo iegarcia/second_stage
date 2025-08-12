@@ -3,8 +3,8 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { Form, Button, Alert } from "react-bootstrap";
 
 import { useData } from "../context/DataContext";
-import Logo from "../assets/img/logo.png";
 import {
+  Logo,
   TIMEOUT,
   clearText,
   isClosed,
