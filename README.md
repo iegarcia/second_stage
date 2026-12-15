@@ -1,14 +1,18 @@
 # Second Stage 🏆
 
-## Descripción General
+## Project status
 
-Este proyecto es una plataforma web para la gestión y evaluación de inscripciones al Premio BritCham Argentina al Liderazgo Sostenible. Permite a administradores, jueces y auditores gestionar usuarios, evaluar iniciativas y reportes, visualizar rankings y exportar resultados. Está desarrollado en React y utiliza Firebase para autenticación y almacenamiento de datos.
+**This is a legacy project and is no longer in use.** Its functionality was migrated to a PHP and MySQL version:
 
----
+[Current PHP/MySQL version](https://github.com/iegarcia/second-stage-php)
 
-## Estructura Principal
+## Overview
 
-```
+Second Stage is a web platform for managing and evaluating submissions to the BritCham Argentina Sustainable Leadership Award. It was designed for administrators, judges, and auditors to manage users, evaluate initiatives and reports, view rankings, and export results.
+
+## Main structure
+
+```text
 src/
   App.jsx
   App.css
@@ -25,105 +29,73 @@ src/
   services/
 ```
 
----
+## How it works
 
-## ¿Cómo funciona el proyecto?
+### Authentication and roles
 
-### 1. Inicio y Autenticación
+Users sign in with an email address and password. The authentication context (`AuthContext`) manages the signed-in user and their role: administrator, judge, or auditor.
 
-- El usuario accede a la plataforma y se autentica mediante correo y contraseña.
-- El contexto de autenticación (`AuthContext`) gestiona el estado del usuario y sus permisos (admin, juez, auditor).
+The interface provides different sections according to the user's role:
 
-### 2. Navegación y Roles
+- **Administrators:** control panel, judge and auditor management, rankings, and data exports.
+- **Judges and auditors:** assigned evaluation forms and reports.
 
-- Según el rol, el usuario accede a diferentes secciones:
-  - **Administrador:** Panel de control, gestión de jueces/auditores, rankings, exportaciones.
-  - **Juez/Auditor:** Acceso a formularios de evaluación y reportes asignados.
+### Evaluations and forms
 
-### 3. Evaluación y Formularios
+Judges can evaluate submissions in several categories:
 
-- Los jueces completan formularios de evaluación para distintas categorías:
-  - Primera instancia (iniciativas)
-  - Reporte de Sostenibilidad
-  - Reporte Integrado
-  - Innovación en Reporte de Sostenibilidad
-- Cada formulario tiene criterios específicos y validaciones automáticas.
-- Los datos se guardan en Firebase y se calculan puntajes automáticamente.
+- Initial initiative evaluation
+- Sustainability reports
+- Integrated reports
+- Innovation in sustainability reporting
 
-### 4. Visualización y Exportación
+Each form has its own criteria and validation. Evaluation data and scores are stored in Firebase.
 
-- Los administradores pueden ver rankings por categoría y exportar resultados en PDF o Excel.
-- Los jueces pueden consultar el estado de sus evaluaciones y ver detalles de inscripciones.
+### Rankings, exports, and user management
 
-### 5. Gestión de Usuarios
+Administrators can view category rankings and export results as PDF or Excel files. Judges can check evaluation statuses and view submission details.
 
-- El administrador puede registrar nuevos jueces/auditores y notificarles por email.
-- Los usuarios pueden cambiar su contraseña y editar sus datos.
+Administrators can register judges and auditors and trigger email notifications. Users can change their passwords and update their information.
 
----
+## Code organization
 
-## Comunicación entre archivos
+- **`App.jsx`:** application root, routes, and global contexts.
+- **`main.jsx`:** React entry point.
+- **`components/`:** reusable interface components, including alerts, modals, charts, and buttons.
+- **`context/`:** shared authentication and application data.
+- **`pages/`:** evaluation forms, administration, reports, and rankings.
+- **`services/`:** Firebase access, exports, and integrations with external services.
+- **`firebase/`:** Firebase client configuration.
+- **`errors/`:** centralized error messages.
+- **`assets/js/functions.js`:** shared helpers, validation, and constants.
 
-- **Componentes reutilizables:** En `components/` se encuentran alertas, modales, gráficos y botones usados en toda la app.
-- **Contextos:** `context/AuthContext.jsx` y `context/DataContext.jsx` proveen datos y funciones globales.
-- **Servicios:** En `services/` están las funciones para interactuar con Firebase, exportar datos y enviar emails.
-- **Funciones utilitarias:** En `assets/js/functions.js` se centralizan helpers, validaciones y constantes.
-- **Rutas:** Definidas en `App.jsx` usando React Router, con rutas protegidas según el rol.
+## Data flow
 
----
+1. A user signs in.
+2. The application displays sections based on the user's role.
+3. Judges complete evaluations, or administrators manage users and review results.
+4. The application stores evaluation data in Firebase and retrieves submission data through the WordPress REST API.
+5. Administrators can view rankings and export data.
 
-## Principales archivos y carpetas
+## Main technologies
 
-- **App.jsx:** Componente raíz, define rutas y contextos globales.
-- **main.jsx:** Punto de entrada de React.
-- **components/:** Componentes visuales y de lógica reutilizable.
-- **context/:** Contextos de autenticación y datos globales.
-- **pages/:** Páginas principales (formularios, panel admin, reportes, rankings).
-- **services/:** Lógica de acceso a datos, exportación y notificaciones.
-- **firebase/:** Configuración de Firebase.
-- **errors/:** Mensajes de error centralizados.
-- **assets/js/functions.js:** Helpers y constantes globales.
+- React with Vite
+- React Bootstrap
+- Firebase Authentication and Cloud Firestore
+- `xlsx` and `jspdf` for data exports
 
----
+## Run locally
 
-## Resumen del flujo
+1. Install dependencies:
 
-1. El usuario inicia sesión.
-2. Accede a las secciones permitidas según su rol.
-3. Completa evaluaciones o gestiona usuarios.
-4. Los datos se almacenan en Firebase.
-5. Los administradores pueden visualizar y exportar resultados.
-
----
-
-## Tecnologías principales
-
-- **React** (Vite)
-- **React Bootstrap**
-- **Firebase** (Auth, Firestore)
-- **xlsx** y **jspdf** para exportación de datos
-
----
-
-## Instalación y ejecución
-
-1. Instalar dependencias:
-   ```
+   ```sh
    npm install
    ```
-2. Iniciar el proyecto:
-   ```
+
+2. Start the development server:
+
+   ```sh
    npm start
    ```
-3. Acceder a la app en el navegador en `http://localhost:5173` (o el puerto configurado).
 
----
-
-## Notas
-
-- El proyecto está pensado para la gestión segura y transparente de evaluaciones y reportes.
-- El acceso a cada sección está protegido según el rol del usuario.
-- La exportación de datos permite generar reportes para auditoría y comunicación de resultados.
-- La lógica encargada del envió de correo a la que se comunica la app se encuentra dentro del archivo functions del tema Hello Elementor que se encuentra usando el sitio web
-
----
+3. Open the local URL shown by Vite, usually `http://localhost:5173`.
